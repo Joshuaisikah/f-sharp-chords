@@ -1,5 +1,7 @@
 # F# Chords
 
+**▶ Try it: https://joshuaisikah.github.io/f-sharp-chords/** (works on phone and desktop, no install)
+
 An interactive chord cheat sheet and practice app for keyboard players, written around **F# major** (the key it teaches in) with a switcher that moves the whole page to any of the 12 keys.
 
 It's one HTML file: no build step and no dependencies. It works in any browser and is wrapped as a small Android app.
