@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F# Chords Cheat Sheet</title>
+<style>
+  :root { --home:#2e8b57; --build:#2f6fb3; --tension:#d9822b; --borrow:#8e44ad; --ink:#1d1d1f; --muted:#666; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; color: var(--ink); background:#fafaf7; margin:0; padding:24px; max-width:1150px; margin-inline:auto; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  h2 { margin:36px 0 6px; font-size:21px; border-bottom:2px solid #ddd; padding-bottom:4px; }
+  p.lead { color:var(--muted); margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid #e2e2dc; border-radius:10px; padding:12px 14px; }
+  .card h3 { margin:0; font-size:19px; display:flex; justify-content:space-between; align-items:baseline; }
+  .tag { font-size:12px; font-weight:600; color:#fff; padding:2px 8px; border-radius:10px; }
+  .notes { font-family: ui-monospace, monospace; font-size:14px; margin:4px 0 8px; color:#333; }
+  .why { font-size:13.5px; color:var(--muted); margin-top:6px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .flow .card { flex:1 1 300px; }
+  .arrow { font-size:28px; color:#999; }
+  .legend span { display:inline-block; margin-right:14px; font-size:14px; }
+  .dot { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:middle; margin-right:4px; }
+  table { border-collapse:collapse; font-size:15px; }
+  td, th { border:1px solid #ddd; padding:6px 12px; text-align:center; }
+  th { background:#f0f0ea; }
+  .hl { background:#fff3c4; font-weight:700; }
+  .note { background:#fffbea; border-left:4px solid #e0b100; border-radius:6px; padding:10px 14px; margin:8px 0 14px; font-size:16px; line-height:1.6; }
+  .note p { margin:0 0 8px; } .note p:last-child { margin:0; }
+  .note .try { display:block; margin-top:6px; font-weight:600; color:#7a5a00; }
+  .toc { background:#fff; border:1px solid #e2e2dc; border-radius:10px; padding:10px 16px; line-height:1.9; font-size:15.5px; }
+  .toc a { color:#2f6fb3; text-decoration:none; }
+  @media (max-width:600px) { body { padding:12px; } h1 { font-size:23px; } .grid { grid-template-columns:1fr; } .arrow { width:100%; text-align:center; transform:rotate(90deg); } table { font-size:13px; } td, th { padding:5px 6px; } }
+  .playbtn { background:#2e8b57; color:#fff; border:0; border-radius:20px; padding:8px 16px; font-size:15px; font-weight:600; cursor:pointer; margin:6px 0; }
+  .playbtn.song { background:#8e44ad; font-size:16px; padding:10px 20px; }
+  .card[data-notes] { cursor:pointer; transition:transform .1s, box-shadow .1s; }
+  .card.playing { box-shadow:0 0 0 4px #f5b700; transform:scale(1.02); }
+  #player { position:fixed; left:0; right:0; bottom:0; background:#1d1d1f; color:#fff; padding:8px 12px; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; font-size:14px; z-index:10; }
+  #player select, #player input { font-size:14px; }
+  #player button { background:#c0392b; color:#fff; border:0; border-radius:16px; padding:6px 14px; font-weight:600; }
+  #player .now { font-weight:700; color:#f5b700; min-width:90px; }
+  body { padding-bottom:90px !important; }
+  .song { background:#fff; border:2px solid #d8c4e6; border-radius:12px; padding:12px 14px; margin:16px 0; }
+  .song h3 { margin:0 0 4px; font-size:21px; }
+  .part { font-weight:700; margin:12px 0 4px; color:#8e44ad; }
+  .palette { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+  .palette button { border:0; border-radius:8px; padding:9px 12px; font-size:15px; font-weight:700; color:#fff; cursor:pointer; }
+  .palette button.suggest { outline:4px solid #f5b700; outline-offset:1px; }
+  #seq { display:flex; flex-wrap:wrap; gap:6px; min-height:44px; background:#fff; border:2px dashed #ccc; border-radius:10px; padding:8px; }
+  #seq span { border-radius:8px; padding:8px 10px; color:#fff; font-weight:700; cursor:pointer; }
+  #seq span.playing { outline:4px solid #f5b700; }
+  #hint { margin:8px 0; font-size:15px; }
+  body.fsharp .nfs-only, body:not(.fsharp) .fs-only { display:none; }
+  details.build { margin-top:8px; font-size:14.5px; line-height:1.7; background:#f6f8f6; border-radius:8px; padding:6px 10px; }
+  details.build summary { cursor:pointer; font-weight:700; color:#2e8b57; }
+  @media print { body { background:#fff; padding:0; } .card { break-inside:avoid; } }
+</style>
+</head>
+<body>
+
+<h1>F# Major: Chords Cheat Sheet</h1>
+<p class="lead">Coloured keys are the notes to press.<span class="oddnames"></span></p>
+<div class="card" data-nt style="margin:8px 0;border:2px solid #2f6fb3"><label style="font-size:18px;font-weight:800">🎹 Key of this whole page: <select id="keySel" style="font-size:18px"></select></label><div class="why" style="font-size:14.5px">Change it and every chord, picture, sound, song, note and practice day switches to that key. Your practice ticks are saved separately for each key.</div></div>
+<div class="legend">
+  <span><i class="dot" style="background:var(--home)"></i>Home (rest)</span>
+  <span><i class="dot" style="background:var(--build)"></i>Leaving home (build-up)</span>
+  <span><i class="dot" style="background:var(--tension)"></i>Pull back home (tension)</span>
+  <span><i class="dot" style="background:var(--borrow)"></i>Borrowed from F# minor</span>
+</div>
+
+<p style="margin:10px 0"><a href="#s0" class="playbtn" style="text-decoration:none;display:inline-block;background:#d9822b">📅 Today's practice</a> <a href="#s18" class="playbtn song" style="text-decoration:none;display:inline-block">🌍 Open the scale explorer (your 6 scales, any key)</a> <a href="#s15" class="playbtn" style="text-decoration:none;display:inline-block">🎵 Songs</a> <a href="#s16" class="playbtn" style="text-decoration:none;display:inline-block;background:#555">🎹 Build your own</a></p>
+<div class="toc"><b>Contents</b><br><a href="#s0"><b>📅 Daily practice: start here</b></a><br><a href="#s1">1. The F# major scale</a><br><a href="#s2">2. The 7 seventh chords of F# major</a><br><a href="#s3">3. maj7 vs 7: only one note changes</a><br><a href="#s20">3b. Inversions: same chord, different order</a><br><a href="#s4">4. ii – V – I (the progression to learn first)</a><br><a href="#s5">5. Secondary dominant: F#7 pulls to B</a><br><a href="#s6">6. Borrowed chords (from F# minor)</a><br><a href="#s7">7. Adding the 9th (colour)</a><br><a href="#s8">8. Which keys fill the gaps (circle of fifths)</a><br><a href="#s9">9. Chord functions: the job each chord does</a><br><a href="#s10">10. Common progressions in F#</a><br><a href="#s11">11. Chord types: all built on F#</a><br><a href="#s12">12. Using sus, aug and dim in F#</a><br><a href="#s13">13. Diminished chords (all of them)</a><br><a href="#s14">14. Practice progressions: all the fills</a><br><a href="#s15">15. Songs to play along with 🎵</a><br><a href="#s16">16. Build your own progression 🎹</a><br><a href="#s17">17. 11ths, 13ths and 6/9 (the rich chords)</a><br><a href="#s18">18. Scale explorer: your 6 scales in any key 🌍</a><br><a href="#s19" data-nt>19. 🔒 Keys for later: C, F, G, D, B♭</a></div>
+
+<h2 id="s0">📅 Daily practice: start here</h2>
+<div class="note">
+<p><b>About 30 minutes a day, on the PSR, one new thing per day.</b> Every day has the same three parts:</p>
+<p><b>1. Warm-up (5 min):</b> F# major scale up and down, both hands, singing the solfa (d r m f s l t d). Then 2 minutes of the <b>note quiz</b> (Drill 6). Then <b>yesterday's check</b> from memory, before you look at anything.<br>
+<b>2. Today's lesson (15 min):</b> the new thing, from the section linked.<br>
+<b>3. Use it (10 min):</b> put it into a real song or one of the play-along songs. Use the <b>metronome</b> (Drill 7): change chords exactly on beat 1.</p>
+<p><b>The rule:</b> a day is only done when you can do its <b>check without looking</b>. If you can't, do that day again tomorrow. The plan waits for you; there's no falling behind.</p>
+<p>Tick a day when it's done. Your ticks are saved in this browser (open the page from the desktop icon so they stay). <b>Today</b> is always your first unticked day.</p>
+</div>
+<div id="today"></div>
+<details style="margin:10px 0"><summary style="font-size:17px;font-weight:700;cursor:pointer">📋 All days in the plan</summary><div id="alldays"></div></details>
+
+<h3 style="margin:22px 0 6px">🎯 Drills (use any day, 5 minutes)</h3>
+<div class="grid">
+  <div class="card"><h3>1. Chord recall</h3>
+    <div class="why" style="font-size:14.5px">A chord name appears. Play it on the PSR <b>before</b> you press Reveal. Then check the picture and listen.</div>
+    <label style="font-size:14px">Chords: <select id="qPool"><option value="basic">The 7 chords of F#</option><option value="more">+ borrowed & 7 chords</option><option value="dim">+ diminished</option><option value="rich">+ 11ths, 13ths</option></select></label><br>
+    <button class="playbtn" id="qNew">🎲 New chord</button> <button class="playbtn" id="qReveal" style="background:#2f6fb3">👀 Reveal</button>
+    <div id="qName" style="font-size:30px;font-weight:800;margin:6px 0"></div><div id="qCard"></div></div>
+  <div class="card"><h3>2. Ear: what type of chord?</h3>
+    <div class="why" style="font-size:14.5px">Press play, listen, then pick the type. <b>Major</b> = bright, <b>minor</b> = sad, <b>dominant 7</b> = wants to move, <b>diminished</b> = tense, scary.</div>
+    <button class="playbtn" id="eNew">🔊 Play a mystery chord</button> <button class="playbtn" id="eAgain" style="background:#777">↻ Again</button>
+    <div class="palette" id="eOpts"></div><div id="eRes" style="font-size:17px;font-weight:700"></div></div>
+  <div class="card"><h3>3. What's its job?</h3>
+    <div class="why" style="font-size:14.5px">A chord from F# appears. Is it <b>home</b>, <b>leaving</b>, or <b>tension</b>? (Section 9.)</div>
+    <button class="playbtn" id="fNew">🎲 New chord</button>
+    <div id="fName" style="font-size:30px;font-weight:800;margin:6px 0"></div>
+    <div class="palette"><button data-f="home" style="background:var(--home)">Home</button><button data-f="build" style="background:var(--build)">Leaving</button><button data-f="tension" style="background:var(--tension)">Tension</button></div>
+    <div id="fRes" style="font-size:17px;font-weight:700"></div></div>
+</div>
+
+<h3 style="margin:22px 0 6px">🎧 More drills</h3>
+<div class="grid">
+  <div class="card" data-nt><h3>4. Ear: which solfa note?</h3>
+    <div class="why" style="font-size:14.5px">You hear the home chord, then <b>one note</b>. Which one is it: d r m f s l t? Sing it back before you answer. This is how you find songs by ear.</div>
+    <button class="playbtn" id="sNew">🔊 Play</button> <button class="playbtn" id="sAgain" style="background:#777">↻ Again</button>
+    <div class="palette" id="sOpts"></div><div id="sRes" style="font-size:17px;font-weight:700"></div></div>
+  <div class="card" data-nt><h3>5. Ear: which progression?</h3>
+    <div class="why" style="font-size:14.5px">Listen to the chords, then pick the progression. Listen for the <b>last chord</b> and for <b>sad (minor) chords</b> in the middle.</div>
+    <button class="playbtn" id="pNew">🔊 Play</button> <button class="playbtn" id="pAgain" style="background:#777">↻ Again</button>
+    <div class="palette" id="pOpts"></div><div id="pRes" style="font-size:17px;font-weight:700"></div></div>
+  <div class="card" data-nt><h3>6. Note quiz</h3>
+    <div class="why" style="font-size:14.5px">Answer from memory, fast. The goal is to stop counting.</div>
+    <button class="playbtn" id="nNew">🎲 New question</button>
+    <div id="nQ" style="font-size:22px;font-weight:800;margin:8px 0"></div>
+    <div class="palette" id="nOpts"></div><div id="nRes" style="font-size:17px;font-weight:700"></div></div>
+  <div class="card" data-nt><h3>7. Metronome</h3>
+    <div class="why" style="font-size:14.5px">Change chord <b>exactly</b> on the loud click (beat 1). Start slow (60), go up by 5 only when it's clean. Beat 1 is high, beats 2–4 are low.</div>
+    <label style="font-size:15px">Speed <input type="range" id="mBpm" min="40" max="160" value="60"> <b id="mBpmV">60</b></label>
+    <label style="font-size:15px">&nbsp;Beats <select id="mBeats"><option>4</option><option>3</option><option>2</option></select></label><br>
+    <button class="playbtn" id="mGo">▶ Start</button> <span id="mBeat" style="font-size:30px;font-weight:800;margin-left:10px"></span></div>
+</div>
+
+<h2 id="s1">1. The F# major scale</h2>
+<div class="note"><p>A scale is the set of 7 notes a song in that key mostly uses. In F# major those are F#, G#, A#, B, C#, D#, E#.</p>
+<p>Count the half steps between them (one half step = the very next key, black or white): <b>2-2-1-2-2-2-1</b>. Every major scale follows that same pattern, whatever note it starts on.</p>
+<p class="fs-only">F# major looks strange because of E#. It's the white key F. It's called E# because every scale uses each letter once: F, G, A, B, C, D, E. The F letter is already taken by F#, so the last note is E#.</p>
+<p class="nfs-only">Every scale uses each letter (<span data-nt>A B C D E F G</span>) exactly once. That's why notes are written the way they are in this key.<span class="oddnames"></span></p>
+<span class="try">Try: play the scale slowly up and down with your right hand. Say the names out loud.</span></div>
+<div class="grid"><div class="card" id="scale"></div></div>
+
+<h2 id="s2">2. The 7 seventh chords of F# major</h2>
+<div class="note"><p>A chord is built by stacking every other note of the scale. Start on any note, skip one, take one, skip one, take one.</p>
+<p>3 notes (1-3-5) = a <b>triad</b>. Add one more (the 7th) = a <b>seventh chord</b>. The 7th adds colour: smoother, richer, more "gospel".</p>
+<p><b>🔨 How it's built:</b> every chord card now has this button. Tap it to see which scale notes the chord takes and skips, the half steps between its keys, and its recipe (for example 4 + 3 + 4 = maj7). Build one chord yourself on the PSR first, then tap to check.</p>
+<p>You don't choose whether a chord is major or minor. The scale decides that for you. In every major key the pattern is the same:</p>
+<p><b>I</b> maj7 · <b>ii</b> m7 · <b>iii</b> m7 · <b>IV</b> maj7 · <b>V</b> 7 · <b>vi</b> m7 · <b>vii</b> m7♭5</p>
+<p>Capital Roman numeral = major, small = minor. Learn the pattern once and it works in all 12 keys.</p>
+<span class="try">Try: play all 7 chords in order, up the keyboard. Then play only I, IV, V (F#maj7, Bmaj7, C#7). Most songs live there.</span></div>
+<p class="lead">Start on any scale note and skip every other note: 1-3-5-7.</p>
+<div class="grid" id="diatonic"></div>
+
+<h2 id="s3">3. maj7 vs 7: only one note changes</h2>
+<div class="note"><p>"7" alone always means the <b>flat</b> 7th: the 7th note lowered by a half step. It's also called a <b>dominant 7th</b>.</p>
+<p>"maj7" means the 7th straight from the major scale.</p>
+<p>On F#: maj7 uses E#<span class="enh" data-for="E#"></span>, 7 uses E. One key apart, but a completely different feeling. F#maj7 says "we are home". F#7 says "we are about to go to B".</p>
+<p>On C#, the scale already gives you B, which is the flat 7th. That's why the V chord is naturally a "7" chord and the I chord is naturally "maj7".</p>
+<span class="try">Try: hold F#maj7, then lift only the E# finger and press E. Listen to the change.</span></div>
+<div class="grid" id="compare"></div>
+
+<h2 id="s20">3b. Inversions: same chord, different order</h2>
+<div class="note">
+<p>An <b>inversion</b> is the same chord with a different note at the bottom. F# major is always F#, A# and C#. You just choose which one is lowest.</p>
+<p><b>Root position:</b> root at the bottom (F# A# C#).<br>
+<b>1st inversion:</b> the 3rd at the bottom (A# C# F#). Written <b>F#/A#</b> ("F# over A#").<br>
+<b>2nd inversion:</b> the 5th at the bottom (C# F# A#). Written <b>F#/C#</b>.<br>
+<b>3rd inversion</b> (7th chords only): the 7th at the bottom (E# F# A# C# for F#maj7).</p>
+<p><b>Why it matters:</b> if you play every chord in root position, your hand jumps all over the keyboard and it sounds choppy. With inversions you pick the shape that's <b>closest</b> to the chord you're already holding, so most fingers stay where they are. That's voice leading (section 4) with your right hand.</p>
+<p><b>The rule:</b> keep the notes the two chords share; move the others to the nearest key. Let the left hand play the root in the bass.</p>
+<p><b>Slash chords</b> on song sheets (F#/A#, B/C#) are inversions or a chord over a different bass note: the letter after the slash is the bass.</p>
+<span class="try">Try: play F# in all three positions going up the keyboard, then coming down. Then play I – IV – V – I using the shapes below; your hand should barely move.</span>
+</div>
+<h3 style="margin:16px 0 4px">F# triad: three positions</h3>
+<div class="flow" id="inv1"></div>
+<h3 style="margin:16px 0 4px">F#maj7: four positions</h3>
+<div class="flow" id="inv2"></div>
+<h3 style="margin:16px 0 4px">I – IV – V – I without jumping</h3>
+<p class="lead">F# (root) → B/F# (2nd inv) → C#/G# (2nd inv) → F#/A# (1st inv). No note ever moves more than 2 keys, and F# stays under your thumb for the first two chords.</p>
+<div class="flow" id="inv3"></div>
+<h3 style="margin:16px 0 4px">ii – V – I with inversions</h3>
+<p class="lead">G#m7 (root) → C#7/B (3rd inv) → F#maj7/A# (1st inv). The bass walks G# → B → A#, and the right hand barely moves.</p>
+<div class="flow" id="inv4"></div>
+
+<h2 id="s4">4. ii – V – I (the progression to learn first)</h2>
+<div class="note"><p>ii–V–I means: chord 2, then chord 5, then chord 1. In F#: G#m7 → C#7 → F#maj7.</p>
+<p>It sounds smooth because of <b>guide tones</b>, the 3rd and 7th of each chord. Those two notes decide whether a chord is major, minor or dominant. The root and 5th matter much less.</p>
+<p>From chord to chord, one guide tone stays and the other moves down by a half step. Your hand barely moves, but the harmony changes completely. That's called <b>voice leading</b>.</p>
+<p>When you play this on the PSR: left hand plays only the guide tones, right hand plays the melody or a fill. That's how gospel pianists sound "full" without big chords.</p>
+<span class="try">Try: left hand only. B+F# → B+E# → A#+E#. Do it 10 times slowly, then add the bass note (G#, C#, F#) with the pinky.</span></div>
+<p class="lead">Full chords on top. Below, only the <b>3rd and 7th</b> (guide tones). Each change moves ONE note by a half step.</p>
+<div class="flow" id="twofiveone"></div>
+<div class="flow" id="guide" style="margin-top:12px"></div>
+
+<h2 id="s5">5. Secondary dominant: F#7 pulls to B</h2>
+<div class="note"><p>C#7 pulls to F# because C# is 5 notes above F#. The same pull works for <b>any</b> chord: find the note 5 above it and play a "7" chord there.</p>
+<p>5 above B is F#, so <b>F#7 → B</b>.<br>5 above G#m is D#, so <b>D#7 → G#m</b>.<br>5 above D#m is A#, so <b>A#7 → D#m</b>.</p>
+<p>These are called <b>secondary dominants</b>, the "V of" another chord. F#7 is "V of IV", written V7/IV.</p>
+<p>This is the main trick behind "complex" progressions: put a 7 chord in front of any chord you are about to play.</p>
+<span class="try">Try: F#maj7 → D#7 → G#m7 → C#7 → F#maj7. The D#7 is new; listen to how it pushes into G#m7.</span></div>
+<p class="lead">F#maj7 → <b>F#7</b> → Bmaj7 → C#7 → F#maj7. Changing E# to E makes F# pull toward B.</p>
+<div class="flow" id="secdom"></div>
+
+<h2 id="s6">6. Borrowed chords (from F# minor)</h2>
+<div class="note"><p>F# major and F# minor share the same home note (F#). They are <b>parallel</b> keys. You can take chords from F# minor and use them in a song that's in F# major.</p>
+<p>They sound different because they bring in A, D or E, notes F# major doesn't have. That gives a moment of sadness, drama or surprise, then the song comes back to normal.</p>
+<p>The most useful ones:<br><b>Bm (iv)</b>: B → Bm → F#. Very emotional, used a lot in worship endings.<br><b>D and E (♭VI, ♭VII)</b>: D → E → F#. Big, triumphant ending.<br><b>A (♭III)</b>: slides down into G#m.</p>
+<p>Search term: <b>modal interchange</b> or <b>modal mixture</b>.</p>
+<span class="try">Try: play a simple F# – B – C# – F# loop. Then replace it with F# – B – Bm – F#. Then F# – D – E – F#.</span></div>
+<p class="lead">F# minor scale: F# · G# · <b>A</b> · B · C# · <b>D</b> · <b>E</b>. F# major has A#, D#, E# instead.
+Every chord below has at least one of A, D or E, so every one of them sounds different from the F# major version. That's what makes them "borrowed".</p>
+<div class="grid"><div class="card" id="minorscale"></div></div>
+<h3 style="margin:18px 0 8px">Triads (3 notes)</h3>
+<div class="grid" id="borrowed"></div>
+<h3 style="margin:18px 0 8px">Seventh chords (4 notes)</h3>
+<div class="grid" id="borrowed7"></div>
+
+<h2 id="s7">7. Adding the 9th (colour)</h2>
+<div class="note"><p>The 9th is the 2nd note of the scale played above the chord. In F#, the 9th is G#.</p>
+<p>It doesn't change the chord's job. F#maj9 is still home and C#9 still pulls home. It only adds colour.</p>
+<p>On a keyboard you don't need all 5 notes. A common trick: left hand plays the root, right hand plays the 3rd, 7th and 9th. For F#maj9: left F#, right A# E# G#.</p>
+<span class="try">Try: play F#maj7, then add G# with your right pinky. Then remove the C# (the 5th). It sounds the same, just lighter.</span></div>
+<p class="lead">The 9th is the 2nd note of the scale, one octave up. Add it on top.</p>
+<div class="grid" id="ninths"></div>
+
+<h2 id="s8">8. Which keys fill the gaps (circle of fifths)</h2>
+<div class="note"><p>The <b>circle of fifths</b> puts the 12 keys in a circle. Keys next to each other share 6 of 7 notes. Keys opposite each other share only 2.</p>
+<p data-nt>Order around the circle: C – G – D – A – E – B – F# – C# – G# – D# – A# – F – back to C.</p>
+<p>Use it to find which chords "belong together": the neighbours of F# are B (left) and C# (right), which are exactly the IV and V chords.</p></div>
+<table>
+  <tr><th>Scales</th><th>Notes together</th><th>Why</th></tr>
+  <tr><td>F# + C# major</td><td>8 of 12</td><td>Neighbours: share 6 notes</td></tr>
+  <tr class="hl"><td>F# + C major</td><td>12 of 12</td><td>Opposite on the circle (tritone apart)</td></tr>
+</table>
+
+<h2 id="s9">9. Chord functions: the job each chord does</h2>
+<div class="note"><p>This is the most important idea on the page. You don't memorise progressions. You learn <b>what job</b> each chord does, then you can make your own.</p>
+<p><b>Home (tonic):</b> the song rests. Start and end here.<br><b>Leaving (predominant):</b> moves away from home and prepares the tension.<br><b>Tension (dominant):</b> wants to go home, strongly.</p>
+<p>Rule 1: Leaving → Tension → Home is the strongest order.<br>Rule 2: chords with the same job can replace each other (that's how F# can become D#m7).<br>Rule 3: a "7" chord (dominant) can be placed in front of <b>any</b> chord to push into it (section 5).</p>
+<p>When you hear a song, ask for each chord: "Is this home, leaving, or tension?" That habit is how you learn to hear progressions.</p>
+<span class="try">Try: take any song you know in F#. Write the chords on paper, and next to each write H, L or T.</span></div>
+<p class="lead">Every chord in F# has one of three jobs. The job decides where it wants to go next.</p>
+<table>
+  <tr><th>Job</th><th>Name to search</th><th>Chords in F#</th><th>How it feels</th><th>Usually goes to</th></tr>
+  <tr><td style="color:var(--home);font-weight:700">Home</td><td>Tonic</td><td>F#maj7 · D#m7 · A#m7</td><td>Rest, finished</td><td>Anywhere</td></tr>
+  <tr><td style="color:var(--build);font-weight:700">Leaving home</td><td>Predominant / subdominant</td><td>G#m7 · Bmaj7 (+ borrowed Bm, G#dim, D)</td><td>Moving away, opening up</td><td>Tension chords</td></tr>
+  <tr><td style="color:var(--tension);font-weight:700">Pull back home</td><td>Dominant</td><td>C#7 · E#m7♭5 (+ C#sus4, C#aug)</td><td>Unfinished, leaning</td><td>Home (F#)</td></tr>
+</table>
+<div class="grid" style="margin-top:12px">
+  <div class="card"><h3>Why chords share a job</h3><div class="why" style="font-size:14.5px;color:#333">
+    Chords that share <b>3 of 4 notes</b> do the same job and can replace each other.<br>
+    F#maj7 = F# A# C# E#<br>A#m7 = A# C# E# G# → shares A# C# E#, so it's home<br>D#m7 = D# F# A# C# → shares F# A# C#, so it's home<br>
+    This is called <b>chord substitution</b>.</div></div>
+  <div class="card"><h3>What makes a chord "tension"</h3><div class="why" style="font-size:14.5px;color:#333">
+    C#7 has <b>E#</b> and <b>B</b>. Those two notes are 6 half steps apart (a <b>tritone</b>), which sounds unstable.<br>
+    E# wants to go up to F#. B wants to go down to A#.<br>
+    F# and A# are both in F#maj7, so the chord lands home.<br>
+    Any chord with E# + B pulls to F#.</div></div>
+  <div class="card"><h3>The basic road map</h3><div class="why" style="font-size:14.5px;color:#333">
+    <b style="color:var(--home)">Home</b> → <b style="color:var(--build)">Leaving</b> → <b style="color:var(--tension)">Tension</b> → <b style="color:var(--home)">Home</b><br><br>
+    F#maj7 → Bmaj7 → C#7 → F#maj7<br>F#maj7 → G#m7 → C#7 → F#maj7<br>D#m7 → G#m7 → C#7 → F#maj7<br><br>
+    Complex progressions follow this same road with extra stops.</div></div>
+</div>
+
+<h3 style="margin:18px 0 8px">Endings (cadences): how a phrase finishes</h3>
+<p class="lead"><b>Perfect cadence</b> (full stop): C#7 → F#maj7</p>
+<div class="flow" id="cad-perfect"></div>
+<p class="lead" style="margin-top:12px"><b>Plagal cadence</b> ("Amen" ending, very common in church): Bmaj7 → F#maj7</p>
+<div class="flow" id="cad-plagal"></div>
+<p class="lead" style="margin-top:12px"><b>Half cadence</b> (question mark, the song continues): G#m7 → C#7, then stop</p>
+<div class="flow" id="cad-half"></div>
+<p class="lead" style="margin-top:12px"><b>Deceptive cadence</b> (surprise): C#7 → D#m7 instead of F#</p>
+<div class="flow" id="cad-deceptive"></div>
+
+<h2 id="s10">10. Common progressions in F#</h2>
+<div class="note"><p>The numbers (I, IV, V...) let you play the same progression in any key. Learn the numbers, not just the letters.</p>
+<p>How to practise one: play it as plain triads first. Then add 7ths. Then guide tones in the left hand. Then add one borrowed chord or one secondary dominant.</p>
+<p>Don't learn all of them at once. One per week, played in real songs, is enough.</p></div>
+<p class="lead">Learn these as shapes. Most worship and gospel songs are built from them.</p>
+<table>
+  <tr><th>Numbers</th><th>In F#</th><th>Where you hear it</th></tr>
+  <tr><td>I – V – vi – IV</td><td>F# – C# – D#m – B</td><td>Most modern worship / pop songs</td></tr>
+  <tr><td>I – IV – V – I</td><td>F# – B – C# – F#</td><td>Hymns, simple praise, seben</td></tr>
+  <tr><td>I – vi – ii – V</td><td>F#maj7 – D#m7 – G#m7 – C#7</td><td>Gospel, old-school worship turnaround</td></tr>
+  <tr><td>ii – V – I</td><td>G#m7 – C#7 – F#maj7</td><td>Everywhere: endings, jazz, gospel</td></tr>
+  <tr><td>IV – V – iii – vi</td><td>Bmaj7 – C#7 – A#m7 – D#m7</td><td>Gospel / "4-5-3-6"; very common in praise</td></tr>
+  <tr><td>IV – iv – I</td><td>Bmaj7 – Bm7 – F#maj7</td><td>Worship ending (borrowed Bm)</td></tr>
+  <tr><td>I – I7 – IV – iv</td><td>F#maj7 – F#7 – Bmaj7 – Bm7</td><td>Gospel / soul</td></tr>
+  <tr><td>♭VI – ♭VII – I</td><td>D – E – F#</td><td>Big dramatic ending (borrowed)</td></tr>
+  <tr><td>I – ♯i° – ii – V</td><td>F# – Gdim7 – G#m7 – C#7</td><td>Gospel passing diminished</td></tr>
+</table>
+
+<h2 id="s11">11. Chord types: all built on F#</h2>
+<div class="note"><p>Every chord type is a <b>formula</b>: half steps counted up from the root (root = 0).</p>
+<p><b>Building a chord type:</b> each formula is half steps from the root. Tap <b>🔨 How it's built</b> on any card to see them counted out key by key. Try building each one on the PSR from the numbers before you look at the picture.</p>
+<p><b>sus</b> = "suspended": the 3rd is removed and replaced by the 2nd (sus2) or 4th (sus4). With no 3rd, the chord is neither major nor minor, so it sounds open and unfinished.</p>
+<p><b>aug</b> (+) = major with the 5th pushed up a half step. It wants to keep rising.</p>
+<p><b>dim</b> (°) = minor with the 5th pushed down a half step. Very tense. <b>dim7</b> adds another note 3 half steps up, so all 4 notes are evenly spaced.</p>
+<p><b>6</b> = add the 6th note of the scale. <b>add9</b> = add the 9th but no 7th.</p>
+<p class="fs-only">About C𝄪 (double sharp): it means C raised two half steps, which is the key D. It's written C𝄪 so the chord still uses the letters F-A-C.</p>
+<p class="nfs-only">About 𝄪 (double sharp) and 𝄫 (double flat): a note raised or lowered two half steps. They appear so each chord keeps its letters. The key to press is shown in brackets.</p>
+<span class="try">Try: hold the F# major chord, then change one note at a time: A# → A (minor), A# → G# (sus2), A# → B (sus4), C# → D (aug).</span></div>
+<p class="lead">Every type uses the same root (F#). The <b>formula</b> counts half steps up from the root, so you can move it to any key.</p>
+<div class="grid" id="types"></div>
+
+<h2 id="s12">12. Using sus, aug and dim in F#</h2>
+<div class="note"><p>These chords are almost always <b>on the way</b> to another chord. They rarely stay long.</p>
+<p><b>sus4</b> resolves down: the 4th falls to the 3rd. <b>sus2</b> resolves up: the 2nd rises to the 3rd.<br><b>aug</b> pushes up: the raised 5th keeps climbing into the next chord.<br><b>dim7</b> fills the gap between two chords a whole step apart, so the bass can walk up by half steps.</p>
+<p>In every example below, watch which note moves. It's always only one or two notes moving by a half step. That small movement is what you hear as "smooth".</p>
+<span class="try">Try: F# → Gdim7 → G#m7 → C#7 → F#. This is a full gospel turnaround using sections 4, 9 and 12 together.</span></div>
+<p class="lead"><b>sus4 → major:</b> the 4th (F#) falls to the 3rd (E#). The classic gospel "Amen" lean before home.</p>
+<div class="flow" id="use-sus4"></div>
+<p class="lead" style="margin-top:12px"><b>sus2 pad:</b> open, floating sound. Hold F#sus2 under a slow worship section, then land on F#.</p>
+<div class="flow" id="use-sus2"></div>
+<p class="lead" style="margin-top:12px"><b>Augmented as a push:</b> C#aug: the 5th G# rises to A (G𝄪), then A rises to A# in F#. Every note keeps climbing.</p>
+<div class="flow" id="use-aug"></div>
+<p class="lead" style="margin-top:12px"><b>Augmented to IV:</b> F# → F#aug → B. C# rises to C𝄪<span class="enh" data-for="C𝄪"></span>, then to D# (part of Bmaj7).</p>
+<div class="flow" id="use-aug2"></div>
+<p class="lead" style="margin-top:12px"><b>Passing diminished:</b> F# → Gdim7 → G#m7. The bass walks up by half steps: F# → G → G#.</p>
+<div class="flow" id="use-dim"></div>
+
+<h2 id="s13">13. Diminished chords (all of them)</h2>
+<div class="note">
+<p>A <b>diminished triad</b> (°) = root + 3 half steps + 3 more half steps. Formula <b>0-3-6</b>. Two small (minor) 3rds stacked.</p>
+<p>A <b>diminished 7th</b> (°7) adds one more 3 half steps: <b>0-3-6-9</b>. All four notes are evenly spaced, so the chord has no clear "bottom". That's why it's so useful as a passing chord.</p>
+<p><b>Big shortcut:</b> because the notes are evenly spaced, there are only <b>3 different dim7 chords</b> in all of music. Each one has 4 names. Learn 3 shapes and you know all 12.</p>
+<p><b>How to use one:</b> a dim7 chord almost always moves <b>up a half step</b> into the next chord. To get into any chord smoothly, play the dim7 whose root is one half step below it.<br>
+Want to reach G#m? Play <b>G°7</b> first. Want to reach E? Play <b>D#°7</b> first.</p>
+<p>In F# major, the only dim chord that belongs to the scale is <b>E#°</b> (vii°). It does the same job as C#7: it pulls home to F#.</p>
+<span class="try">Try: play D#°7 → E → F#. Then play F# → G°7 → G#m7 → C#7 → F#.</span>
+</div>
+
+<h3 style="margin:18px 0 8px">The 12 diminished triads (0-3-6)</h3>
+<div class="grid" id="dimtriads" data-nt></div>
+
+<h3 style="margin:18px 0 8px">The only 3 diminished 7th chords (0-3-6-9)</h3>
+<p class="lead">Same keys, 4 names each. The name is whichever note you treat as the root (usually the bass note).</p>
+<div class="grid" id="dim7families"></div>
+
+<h3 style="margin:18px 0 8px">Diminished chords at work in F#</h3>
+<p class="lead"><b>vii° → I:</b> E#°7 → F#maj7. E# rises to F#, D falls to C#, B falls to A#.</p>
+<div class="flow" id="dimuse1"></div>
+<p class="lead" style="margin-top:12px"><b>ii → ♯ii°7 → iii:</b> G#m7 → A°7 → A#m7. Bass walks G# → A → A#.</p>
+<div class="flow" id="dimuse2"></div>
+<p class="lead" style="margin-top:12px"><b>IV → ♯iv°7 → I:</b> Bmaj7 → B#°7 → F#/C#. The classic gospel/hymn move. Bass walks B → B# → C#.</p>
+<div class="flow" id="dimuse3"></div>
+<p class="lead" style="margin-top:12px"><b>D#°7 into a borrowed chord:</b> D#°7 → E → F#. D# rises to E.</p>
+<div class="flow" id="dimuse4"></div>
+
+<h2 id="s14">14. Practice progressions: all the fills</h2>
+<div class="note">
+<p>Every fill on this page, used inside a real progression, all in F#. Each one says <b>which fill</b> it practises and which section explains it.</p>
+<p><b>How to practise one:</b><br>
+1. Play the chords slowly, both hands, until your hand finds each one without looking.<br>
+2. Play it again with only the left-hand bass note + right-hand chord.<br>
+3. Put it into a song: replace the plain chords in that spot with this progression.<br>
+4. Next day: play it from memory first, then check here.</p>
+<p>One progression per day is enough. Don't move on until it passes step 4.</p>
+</div>
+<div id="progs"></div>
+
+<h2 id="s15">15. Songs to play along with 🎵</h2>
+<div class="note">
+<p>Every progression on this page now <b>makes sound</b>. Tap any chord card to hear it. Tap <b>▶ Play</b> above any row to hear the whole progression. The bar at the bottom of the screen sets the <b>tempo</b>, the <b>style</b>, and <b>loop</b>.</p>
+<p>These are complete song templates in F#, built only from the chords on this page. Each part (intro, verse, chorus, ending) is a progression you already studied. Press play, then play along on the PSR.</p>
+<p><b>How to use them:</b><br>
+1. Play the song and just listen. Name each chord's job: home, leaving or tension.<br>
+2. Loop one part and play along with your left hand only (the bass note).<br>
+3. Then both hands. Then turn the sound off and play it alone.<br>
+4. Put your own melody over it. That's how you write your first song.</p>
+<p><b>Real PSR sound:</b> with the USB cable in, press <b>🎹 Play through PSR</b> in the bottom bar and allow MIDI. Everything then plays on your keyboard's real voices. Choose a <b>Voice</b> (e.g. Clean electric guitar for seben) or keep the PSR's own panel voice. If you hear nothing, check the PSR volume, and try <b>Ch</b> 1, then 2. If the browser says MIDI is blocked, see the note at the end of the page.</p>
+<p><b>Styles:</b> <b>Pad</b> = slow worship, long held chords. <b>Seben</b> = fast guitar-style picking with a bouncing bass. <b>Gospel</b> = bass on 1, chord stabs on 2 and 4.</p>
+</div>
+<div id="songs"></div>
+
+<h2 id="s16">16. Build your own progression 🎹</h2>
+<div class="note">
+<p>Tap chords to add them to your progression. Tap a chord in your progression to remove it. Then press play.</p>
+<p>After each chord, the chords that <b>usually come next</b> get a yellow ring. This follows the rules from section 9: leaving → tension → home, a 7 chord pushes into its target, and a diminished chord goes up a half step.</p>
+<p>You don't have to follow the rings. Breaking the rule on purpose is how you find your own sound. The rings show where the ear <b>expects</b> to go.</p>
+<span class="try">Try: start with F#maj7 and follow only yellow rings for 8 chords. Play it. Then build one that breaks the rings once, and listen to where it surprises you.</span>
+</div>
+<div id="builder"></div>
+
+<h2 id="s17">17. 11ths, 13ths and 6/9 (the rich chords)</h2>
+<div class="note">
+<p>Keep stacking thirds past the 9th and you get the 11th and 13th. They're just scale notes played an octave higher:</p>
+<p><b>9th</b> = the 2nd &nbsp;·&nbsp; <b>11th</b> = the 4th &nbsp;·&nbsp; <b>13th</b> = the 6th</p>
+<p>So for a chord on F#: 9th = G#, 11th = B, 13th = D#. For C#: 9th = D#, 11th = F#, 13th = A#.</p>
+<p><b>The one rule that matters:</b> the 11th (4th) is a half step above the major 3rd, and they clash. So:</p>
+<p>• On <b>minor</b> chords the 11th is fine. G#m11 and D#m11 sound beautiful.<br>
+• On <b>dominant</b> chords, drop the 3rd. C#11 = C# with no E#, and B major on top. This is the famous gospel <b>B/C#</b> ("B over C#").<br>
+• On <b>major</b> chords, raise it: <b>#11</b>. In F# the IV chord gets this for free, because its #11 (E#) is already in the scale. That gives <b>Bmaj7#11</b>.</p>
+<p><b>13ths</b> go mostly on dominant chords: <b>C#13</b>. You can leave out the 5th, 9th and 11th; the 3rd, 7th and 13th are what make it a 13.</p>
+<p><b>6/9</b> = major chord + 6th + 9th, no 7th. F#6/9 is a very common last chord in worship and gospel.</p>
+<p>You don't play all the notes. Pianists drop the 5th (and often the root, because the bass plays it). The pictures show playable voicings, not every note.</p>
+<span class="try">Try: play C#7, then B/C# (left C#, right B D# F#). Hear how it "floats". Then go to F#6/9.</span>
+</div>
+<div class="grid" id="ext"></div>
+<h3 style="margin:18px 0 4px">Progressions with 11ths and 13ths</h3>
+<p class="lead"><b>Rich ii – V – I:</b> G#m11 → C#13 → F#6/9</p>
+<div class="flow" id="ext1"></div>
+<p class="lead" style="margin-top:12px"><b>Gospel sus resolution:</b> G#m11 → C#11 (B/C#) → C#13 → F#maj9. The B/C# floats, then C#13 pulls, then home.</p>
+<div class="flow" id="ext2"></div>
+<p class="lead" style="margin-top:12px"><b>Worship IV – V – vi with colour:</b> Bmaj7#11 → C#11 → D#m11</p>
+<div class="flow" id="ext3"></div>
+<p class="lead" style="margin-top:12px"><b>Soft vamp (loop it):</b> D#m11 → G#m11 → Bmaj7#11 → C#11</p>
+<div class="flow" id="ext4"></div>
+
+<h2 id="s18">18. Scale explorer: your 6 scales in any key 🌍</h2>
+<div class="note">
+<p>Choose a <b>key</b> (the home note) and a <b>scale type</b>. You'll see the scale on the keyboard, its step pattern, what it sounds like, and every chord it makes. Tap anything to hear it. It also plays through the PSR if you connected it.</p>
+<p><b>Step pattern:</b> every scale type is a fixed pattern of steps (1 = half step, 2 = whole step, 3 = a step and a half). Change the key and the pattern stays the same; only the starting note moves. That's why one pattern works in all 12 keys.</p>
+<p><b>Building the chords:</b> every chord below is made the same way: start on a scale note, take every other note. Tap <b>🔨 How it's built</b> on a chord to see it step by step. Because each scale has different notes, the same method gives different chords; that's why Mixolydian gives a minor v chord and major gives a major V.</p>
+<p><b>Same notes, different home:</b> Natural minor and Mixolydian use the <b>same notes as a major scale</b>, just starting from a different note. The explorer tells you which major scale each one comes from.</p>
+<p><b>Only your 6 scales are here.</b> Your lessons are still in F#. Use this to compare them, e.g. F# major vs F# Mixolydian vs F# minor, and to hear a scale before you learn it properly.</p>
+<p><b>⭐ Your 6 scales</b> (each with notes, solfa and an example run):<br>
+1. <b>Major</b>: chords + melody, most songs<br>
+2. <b>Major pentatonic</b>: melodies and leads, can't sound wrong<br>
+3. <b>Natural minor</b>: sad songs (the relative minor)<br>
+4. <b>Harmonic minor</b>: minor songs with a strong pull home<br>
+5. <b>Mixolydian</b>: relaxed, rolling, African guitar feel<br>
+6. <b>Gospel / major blues</b>: right-hand fills (ma → m)</p>
+<p><b>Solfa</b> here uses the tonic sol-fa Kenyan choirs read: <b>ma</b> = flat mi, <b>ta</b> = flat ti, <b>se</b> = sharp so. Minor scales are la-based (start on l).</p>
+<span class="try">Try: keep the key on F# and flip through Major → Mixolydian → Natural minor. Only one or a few notes change each time. Listen to the mood change.</span>
+</div>
+<div class="card" style="margin-bottom:12px">
+  <label style="font-size:16px;font-weight:700">Key
+    <select id="sxRoot" style="font-size:16px"></select></label>
+  &nbsp;&nbsp;
+  <label style="font-size:16px;font-weight:700">Scale
+    <select id="sxType" style="font-size:16px"></select></label>
+</div>
+<div id="sxOut" data-nt></div>
+
+<h2 id="s19" data-nt>19. 🔒 Keys for later: C, F, G, D, B♭</h2>
+<div class="note" data-nt>
+<p><b>Saved for later: finish the 28 days in F# first.</b> When you're ready, take one key at a time, in this order: <b>C</b> (all white keys), <b>G</b>, <b>F</b>, then <b>D</b> and <b>B♭</b> (common church keys).</p>
+<p><b>Nothing here is new.</b> Every key has the same 7 chords, the same progressions and the same fills as F#, with the same numbers. Only the starting note changes. Compare any key with F# and you'll see the same pattern.</p>
+<p><b>With F#, F, G, C, D and B♭</b> plus the PSR's Transpose button, you can play almost any church song.</p>
+<span class="try">When you start a new key: play its scale with solfa, then its 7 seventh chords, then the 6 progressions below. Same steps as Days 1–13 of the F# plan, but faster.</span>
+</div>
+<div class="palette" id="laterTabs" data-nt></div>
+<div id="laterOut" data-nt></div>
+
+<div class="note" style="margin-top:30px">
+<p><b>If it says "this browser has no MIDI":</b> the page was opened straight from the folder. MIDI only works when the page comes from a web address like <b>http://localhost:8765</b>. Ask Claude to start the local server, or run <b>python3 -m http.server 8765 --bind 127.0.0.1</b> in the folder with the page.</p>
+<p><b>If "Play through PSR" says MIDI is blocked (Firefox):</b> type <b>about:config</b> in the address bar, accept the warning, search for <b>dom.webmidi.gated</b> and set it to <b>false</b>. Reload the page and press the button again.</p>
+<p><b>If the PSR plays the wrong sound:</b> pick a voice in the <b>Voice</b> list. The page then tells the keyboard which voice to use each time you press the button or change the voice.</p>
+</div>
+
+<div id="player" data-nt>
+  <span>🎵</span>
+  <label>Tempo <input type="range" id="bpm" min="50" max="150" value="80"> <b id="bpmv">80</b></label>
+  <label>Style <select id="style"><option value="pad">Pad (worship)</option><option value="seben">Seben</option><option value="gospel">Gospel</option></select></label>
+  <label><input type="checkbox" id="loop"> Loop</label>
+  <span class="now" id="now"></span>
+  <button id="stop">■ Stop</button>
+  <label>Key <select id="keySel2"></select></label>
+  <button onclick="location.hash='';location.hash='#s18'" style="background:#8e44ad">🌍 Scales</button>
+  <button onclick="location.hash='';location.hash='#s16'" style="background:#555">🎹 Build</button>
+  <span style="flex-basis:100%;height:0"></span>
+  <button id="midiconnect" style="background:#2f6fb3">🎹 Play through PSR</button>
+  <label>Out <select id="out"><option value="">Laptop sound</option></select></label>
+  <label>Voice <select id="gmvoice">
+    <option value="keep">Keep PSR panel voice</option>
+    <option value="0">Grand piano</option>
+    <option value="4">Electric piano</option>
+    <option value="24">Nylon guitar</option>
+    <option value="25">Steel guitar</option>
+    <option value="27">Clean electric guitar (seben)</option>
+    <option value="48">Strings</option>
+    <option value="89">Warm pad</option>
+    <option value="19">Church organ</option>
+  </select></label>
+  <label>Ch <select id="midich"></select></label>
+  <span id="midistatus" style="color:#aaa"></span>
+</div>
+
+<script>
+// ===== Key switcher: everything is written in F#, then moved to the chosen key =====
+const KEYS = ['C','C#','D♭','D','E♭','E','F','F#','G♭','G','A♭','A','B♭','B'];
+const KLET = ['C','D','E','F','G','A','B'], KNAT = [0,2,4,5,7,9,11];
+const KACC = { '-2':'𝄫', '-1':'♭', '0':'', '1':'#', '2':'𝄪' }, KACCV = { '𝄫':-2, '♭':-1, '':0, '#':1, '𝄪':2 };
+const KEY = (() => { const q = new URLSearchParams(location.search).get('key'); const k = q || localStorage.getItem('page-key') || 'F#'; return KEYS.includes(k) ? k : 'F#'; })();
+const pcOf = name => (KNAT[KLET.indexOf(name[0])] + KACCV[name.slice(1)] + 12) % 12;
+const KEYPC = pcOf(KEY);
+const LSHIFT = (KLET.indexOf(KEY[0]) - KLET.indexOf('F') + 7) % 7;
+let SEMIS = (KEYPC - 6 + 12) % 12; if (SEMIS > 6) SEMIS -= 12;
+const KEYNAMES = ['C','C#/D♭','D','D#/E♭','E','F','F#/G♭','G','G#/A♭','A','A#/B♭','B'];
+const SHARPS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], FLATS = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const FLATKEY = KEY.includes('♭') || KEY === 'F';
+const KEYSCALE = (() => { const li = KLET.indexOf(KEY[0]); return [0,2,4,5,7,9,11].map((st, i) => { const nli = (li + i) % 7, pc = (KEYPC + st) % 12; let d = ((pc - KNAT[nli]) % 12 + 12) % 12; if (d > 6) d -= 12; return KLET[nli] + KACC[d]; }); })();
+function txNote(letter, acc) {
+  const li = KLET.indexOf(letter), pc = (KNAT[li] + KACCV[acc] + 12) % 12;
+  const nli = (li + LSHIFT) % 7, npc = (pc + SEMIS + 24) % 12;
+  let d = ((npc - KNAT[nli]) % 12 + 12) % 12; if (d > 6) d -= 12;
+  const n = KACC[d] !== undefined ? KLET[nli] + KACC[d] : KEYNAMES[npc];
+  if (!(SEMIS === 0 && LSHIFT === 0) && (/[𝄪𝄫]/.test(n) || ['E#','B#','C♭','F♭'].includes(n)) && !KEYSCALE.includes(n)) return (FLATKEY ? FLATS : SHARPS)[npc];
+  return n;
+}
+const isOdd = n => /[𝄪𝄫]/.test(n) || ['E#','B#','C♭','F♭'].includes(n);
+const TOKEN = /(^|[^A-Za-z0-9#♭𝄪𝄫])([A-G])(𝄪|𝄫|#|♭)?((?:maj|m|dim|aug|sus|add|[0-9]|♭|#|°|ø|\+|\/|\(|\))*)(?=$|[^A-Za-z])/g;
+function txText(t) {
+  if (SEMIS === 0 && LSHIFT === 0) return t;
+  return t.replace(TOKEN, (m, pre, L, acc, suf, off, all) => {
+    const rest = all.slice(off + m.length);
+    if (L === 'A' && !acc && !suf && (/^ (chord|scale|common|diminished|dim7|raised|lowered|note|tritone)\b/.test(rest) || (rest === ' ' && !all.slice(0, off + pre.length).trim()))) return m; // the word "A"
+    return pre + txNote(L, acc || '') + suf.replace(/(?<=\()([A-G])(𝄪|𝄫|#|♭)?/g, (x, l2, a2) => txNote(l2, a2 || ''));
+  });
+}
+const txName = n => txText(n);
+function txTree(root) {
+  if (SEMIS === 0 && LSHIFT === 0) { fillEnh(root); return; }
+  // redraw keyboard pictures
+  root.querySelectorAll('.card[data-notes][data-labels]').forEach(c => {
+    if (c.closest('[data-nt]') || c.dataset.tx) return;
+    let ns = c.dataset.notes.split(',').map(x => +x + SEMIS);
+    while (Math.max(...ns) > 23) ns = ns.map(x => x - 12);
+    while (Math.min(...ns) < 0) ns = ns.map(x => x + 12);
+    const labs = c.dataset.labels.split('|').map(l => txText(l));
+    c.dataset.notes = ns.join(','); c.dataset.labels = labs.join('|'); c.dataset.tx = 1;
+    const svg = c.querySelector('svg'); if (svg) svg.outerHTML = keyboard(ns, c.dataset.col, labs);
+  });
+  // rewrite note names in all text
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+    n.parentElement.closest('script,style,svg,[data-nt]') || n.parentElement.closest('[data-txd]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => { const v = txText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+  fillEnh(root);
+}
+function fillEnh(root) {
+  root.querySelectorAll('.enh').forEach(e => {
+    const m = e.dataset.for.match(/^([A-G])(𝄪|𝄫|#|♭)?$/), n = txNote(m[1], m[2] || ''), key = KEYNAMES[pcOf(n)];
+    e.textContent = !isOdd(n) ? '' : e.dataset.mode === 'sentence' ? ` ${n} is the key ${key}.` : ` (the key ${key})`;
+  });
+}
+// Semitone index: 0 = C (left end). Keyboard shows C .. B over 2 octaves (0..23).
+const WHITE = [0,2,4,5,7,9,11];
+const COLORS = { home:'var(--home)', build:'var(--build)', tension:'var(--tension)', borrow:'var(--borrow)', none:'#555' };
+
+function keyboard(notes, color, labels) {
+  const span = 24, ww = 22, wh = 92, bw = 14, bh = 58;
+  const whites = [], blacks = [];
+  let x = 0;
+  for (let s = 0; s < span; s++) {
+    const pc = s % 12;
+    if (WHITE.includes(pc)) { whites.push({ s, x }); x += ww; }
+    else blacks.push({ s, x: x - bw / 2 });
+  }
+  const on = new Map(notes.map((n, i) => [n, labels[i]]));
+  let svg = `<svg viewBox="0 0 ${x + 1} ${wh + 2}" width="100%" style="max-width:${x + 1}px">`;
+  for (const w of whites) {
+    const hit = on.has(w.s);
+    svg += `<rect x="${w.x + .5}" y=".5" width="${ww}" height="${wh}" rx="3" fill="${hit ? color : '#fff'}" stroke="#333"/>`;
+    if (hit) svg += `<text x="${w.x + ww / 2 + .5}" y="${wh - 8}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">${on.get(w.s).replace(/\(.*\)/,'')}</text>`;
+  }
+  for (const b of blacks) {
+    const hit = on.has(b.s);
+    svg += `<rect x="${b.x + .5}" y=".5" width="${bw}" height="${bh}" rx="2" fill="${hit ? color : '#222'}" stroke="#111"/>`;
+    if (hit) svg += `<text x="${b.x + bw / 2 + .5}" y="${bh - 7}" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle">${on.get(b.s).replace(/\(.*\)/,'')}</text>`;
+  }
+  return svg + '</svg>';
+}
+
+// ---- how a chord is built ----
+const IVNAME = { 1:'♭2nd', 2:'2nd', 3:'minor 3rd', 4:'major 3rd', 5:'4th', 6:'♭5th', 7:'5th', 8:'♯5th', 9:'6th', 10:'♭7th', 11:'major 7th', 13:'♭9th', 14:'9th', 15:'♯9th', 17:'11th', 18:'♯11th', 21:'13th' };
+const cleanLab = l => l.replace(/\(.*\)/, '');
+function stepsHtml(notes, labels) {
+  const order = notes.map((n, i) => [n, cleanLab(labels[i])]).sort((a, b) => a[0] - b[0]);
+  const root = notes[0];
+  const climb = order.map(([n, l], i) => i ? ` <span style="color:#999">→ +${n - order[i - 1][0]} →</span> <b>${l}</b>` : `<b>${l}</b>`).join('');
+  const fromRoot = notes.slice(1).map((n, i) => { let d = n - root; while (d < 0) d += 12; return `<b>${cleanLab(labels[i + 1])}</b> = ${IVNAME[d] || d + ' half steps'} (${d})`; }).join(' · ');
+  return `<div><b>Half steps between the keys, bottom to top:</b> ${climb}</div><div><b>Each note counted from the root ${cleanLab(labels[0])}:</b> ${fromRoot}</div>`;
+}
+// take/skip from a 7-note scale: scale = 7 note names, deg = starting degree (0-6), n = notes in chord
+function takeSkipHtml(scale, deg, n) {
+  const cells = [];
+  for (let k = 0; k <= (n - 1) * 2; k++) {
+    const take = k % 2 === 0, name = scale[(deg + k) % 7];
+    cells.push(`<span style="display:inline-block;padding:3px 7px;margin:2px;border-radius:6px;${take ? 'background:#2e8b57;color:#fff;font-weight:700' : 'background:#eee;color:#999;text-decoration:line-through'}">${name}</span>`);
+  }
+  return `<div><b>1. From the scale, take one, skip one:</b><br>${cells.join('')}</div><div style="color:#555">Start on ${scale[deg]}, then keep every other scale note. Green = play it, crossed out = skip it.</div><div><b>2. Check it by counting half steps</b> (every key, black or white, counts as 1):</div>`;
+}
+const BUILD_NOTE = `<div style="color:#555;margin-top:4px">📝 <b>The rule:</b> 4 half steps = major 3rd (happy), 3 half steps = minor 3rd (sad). The 3rd decides major or minor. The 7th decides the colour: 11 = maj7 (calm), 10 = ♭7 (wants to move). For the 5th: 7 half steps is normal, 6 is diminished (tense), 8 is augmented (pushing).</div>`;
+function card(c) {
+  const col = COLORS[c.role || 'none'];
+  const tag = c.tagText ? `<span class="tag" style="background:${col}">${c.tagText}</span>` : '';
+  const build = c.notes.length >= 3 ? `<details class="build"><summary>🔨 How it's built</summary>${c.build || ''}${stepsHtml(c.notes, c.labels)}${c.recipe ? `<div><b>Recipe:</b> ${c.recipe}</div>` : ''}${BUILD_NOTE}</details>` : '';
+  return `<div class="card" data-notes="${c.notes.join(',')}" data-labels="${c.labels.join('|')}" data-col="${col}"><h3>${c.name}${tag}</h3><div class="notes">${c.notes.map((n, i) => [n, c.labels[i]]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join(' · ')}</div>${keyboard(c.notes, col, c.labels)}${c.why ? `<div class="why">${c.why}</div>` : ''}${build}</div>`;
+}
+const fill = (id, list, arrows) => {
+  document.getElementById(id).innerHTML = list.map(card).join(arrows ? '<span class="arrow">→</span>' : '');
+};
+
+// 1. Scale
+document.getElementById('scale').innerHTML =
+  `<h3>F# major scale</h3><div class="notes">F# · G# · A# · B · C# · D# · E#</div>` +
+  keyboard([6,8,10,11,13,15,17], 'var(--home)', ['F#','G#','A#','B','C#','D#','E#']) +
+  `<div class="why"><span class="fs-only">All 5 black keys + B + F (named E#).</span></div>`;
+
+// 2. Diatonic sevenths
+const FS_SCALE = ['F#','G#','A#','B','C#','D#','E#'];
+const RECIPE7 = ['4 + 3 + 4 → major 3rd + major 7th = <b>maj7</b>', '3 + 4 + 3 → minor 3rd + ♭7th = <b>m7</b>', '3 + 4 + 3 → <b>m7</b>', '4 + 3 + 4 → <b>maj7</b>', '4 + 3 + 3 → major 3rd + ♭7th = <b>7</b> (dominant)', '3 + 4 + 3 → <b>m7</b>', '3 + 3 + 4 → minor 3rd + ♭5th + ♭7th = <b>m7♭5</b>'];
+fill('diatonic', [
+  { name:'I · F#maj7', notes:[6,10,13,17], labels:['F#','A#','C#','E#'], role:'home', tagText:'home', why:'The home chord. Calm, finished.' },
+  { name:'ii · G#m7', notes:[8,11,15,18], labels:['G#','B','D#','F#'], role:'build', tagText:'build-up', why:'Starts the ii–V–I.' },
+  { name:'iii · A#m7', notes:[10,13,17,20], labels:['A#','C#','E#','G#'], role:'home', tagText:'home', why:'Can stand in for F#.' },
+  { name:'IV · Bmaj7', notes:[11,15,18,22], labels:['B','D#','F#','A#'], role:'build', tagText:'build-up', why:'Leaving home, soft and open.' },
+  { name:'V · C#7', notes:[1,5,8,11], labels:['C#','E#','G#','B'], role:'tension', tagText:'tension', why:'Pulls strongly back to F#.' },
+  { name:'vi · D#m7', notes:[3,6,10,13], labels:['D#','F#','A#','C#'], role:'home', tagText:'home', why:'The sad, minor version of home.' },
+  { name:'vii · E#m7♭5', notes:[5,8,11,15], labels:['E#','G#','B','D#'], role:'tension', tagText:'tension', why:'Like C#7 without the C#.' },
+].map((c, i) => Object.assign(c, { build: takeSkipHtml(FS_SCALE, i, 4), recipe: RECIPE7[i] })));
+
+// 3. maj7 vs 7
+fill('compare', [
+  { name:'F#maj7', notes:[6,10,13,17], labels:['F#','A#','C#','E#'], role:'home', tagText:'stays home', why:'7th = <b>E#</b> (half step below F#). Settled.' },
+  { name:'F#7', notes:[6,10,13,16], labels:['F#','A#','C#','E'], role:'tension', tagText:'wants to move', why:'7th = <b>E</b> (whole step below F#). Pulls to B.' },
+]);
+
+// 4. ii–V–I
+fill('twofiveone', [
+  { name:'G#m7', notes:[8,11,15,18], labels:['G#','B','D#','F#'], role:'build' },
+  { name:'C#7', notes:[1,5,8,11], labels:['C#','E#','G#','B'], role:'tension' },
+  { name:'F#maj7', notes:[6,10,13,17], labels:['F#','A#','C#','E#'], role:'home' },
+], true);
+fill('guide', [
+  { name:'G#m7 guide tones', notes:[11,18], labels:['B','F#'], role:'build', why:'3rd = B, 7th = F#' },
+  { name:'C#7 guide tones', notes:[11,17], labels:['B','E#'], role:'tension', why:'B stays. F# → E# (down ½ step)' },
+  { name:'F#maj7 guide tones', notes:[10,17], labels:['A#','E#'], role:'home', why:'E# stays. B → A# (down ½ step)' },
+], true);
+
+// 5. Secondary dominant
+fill('secdom', [
+  { name:'F#maj7', notes:[6,10,13,17], labels:['F#','A#','C#','E#'], role:'home' },
+  { name:'F#7', notes:[6,10,13,16], labels:['F#','A#','C#','E'], role:'tension', why:'"The C# of B"' },
+  { name:'Bmaj7', notes:[11,15,18,22], labels:['B','D#','F#','A#'], role:'build', why:'Arrives strongly' },
+], true);
+
+// 6. Borrowed
+document.getElementById('minorscale').innerHTML =
+  `<h3>F# minor scale (natural minor)</h3><div class="notes">F# · G# · A · B · C# · D · E</div>` +
+  keyboard([6,8,9,11,13,14,16], 'var(--borrow)', ['F#','G#','A','B','C#','D','E']) +
+  `<div class="why">Compared with F# major: A instead of A#, D instead of D#, E instead of E#.</div>`;
+
+fill('borrowed', [
+  { name:'i · F#m', notes:[6,9,13], labels:['F#','A','C#'], role:'borrow', tagText:'replaces F#', why:'Home turns sad for a moment. Try <b>F# → F#m → F#</b>.' },
+  { name:'ii° · G#dim', notes:[8,11,14], labels:['G#','B','D'], role:'borrow', tagText:'replaces G#m', why:'Darker build-up. Try <b>G#dim → C#7 → F#</b>.' },
+  { name:'♭III · A', notes:[9,13,16], labels:['A','C#','E'], role:'borrow', tagText:'new', why:'Slides down ½ step into G#m: <b>A → G#m</b>.' },
+  { name:'iv · Bm', notes:[11,14,18], labels:['B','D','F#'], role:'borrow', tagText:'replaces B', why:'Use after B: <b>B → Bm → F#</b>. Sweet and sad.' },
+  { name:'v · C#m', notes:[1,4,8], labels:['C#','E','G#'], role:'borrow', tagText:'replaces C#', why:'Soft, no pull home. Best as a lead-in to F#7 (see 7ths).' },
+  { name:'♭VI · D', notes:[2,6,9], labels:['D','F#','A'], role:'borrow', tagText:'new', why:'Dramatic. Try <b>D → E → F#</b> at an ending.' },
+  { name:'♭VII · E', notes:[4,8,11], labels:['E','G#','B'], role:'borrow', tagText:'new', why:'Strong lead-in back home: <b>E → F#</b>.' },
+]);
+
+fill('borrowed7', [
+  { name:'i · F#m7', notes:[6,9,13,16], labels:['F#','A','C#','E'], role:'borrow', tagText:'replaces F#maj7', why:'Minor home with the 7th E. Soft and sad.' },
+  { name:'ii · G#m7♭5', notes:[8,11,14,18], labels:['G#','B','D','F#'], role:'borrow', tagText:'replaces G#m7', why:'Darker ii–V–I: <b>G#m7♭5 → C#7 → F#maj7</b>.' },
+  { name:'♭III · Amaj7', notes:[9,13,16,20], labels:['A','C#','E','G#'], role:'borrow', tagText:'new', why:'Smooth and bright. <b>Amaj7 → G#m7</b>.' },
+  { name:'iv · Bm7', notes:[11,14,18,21], labels:['B','D','F#','A'], role:'borrow', tagText:'replaces Bmaj7', why:'<b>Bmaj7 → Bm7 → F#maj7</b>. Very common in worship.' },
+  { name:'v · C#m7', notes:[1,4,8,11], labels:['C#','E','G#','B'], role:'borrow', tagText:'replaces C#7', why:'<b>C#m7 → F#7 → Bmaj7</b> is a ii–V–I into B.' },
+  { name:'♭VI · Dmaj7', notes:[2,6,9,13], labels:['D','F#','A','C#'], role:'borrow', tagText:'new', why:'Dreamy. <b>Dmaj7 → C#7 → F#</b>.' },
+  { name:'♭VII · E7', notes:[4,8,11,14], labels:['E','G#','B','D'], role:'borrow', tagText:'new', why:'Bluesy lead-in: <b>E7 → F#</b>.' },
+]);
+
+// Shared chord shapes for sections 9-12
+const C = {
+  Fmaj7:  { name:'F#maj7', notes:[6,10,13,17], labels:['F#','A#','C#','E#'], role:'home' },
+  F:      { name:'F#', notes:[6,10,13], labels:['F#','A#','C#'], role:'home' },
+  Cs7:    { name:'C#7', notes:[1,5,8,11], labels:['C#','E#','G#','B'], role:'tension' },
+  Cs:     { name:'C#', notes:[1,5,8], labels:['C#','E#','G#'], role:'tension' },
+  Bmaj7:  { name:'Bmaj7', notes:[11,15,18,22], labels:['B','D#','F#','A#'], role:'build' },
+  Gsm7:   { name:'G#m7', notes:[8,11,15,18], labels:['G#','B','D#','F#'], role:'build' },
+  Dsm7:   { name:'D#m7', notes:[3,6,10,13], labels:['D#','F#','A#','C#'], role:'home' },
+};
+const w = (base, why, name) => Object.assign({}, base, why ? { why } : {}, name ? { name } : {});
+
+fill('cad-perfect', [w(C.Cs7, 'E# rises to F#, B falls to A#'), w(C.Fmaj7, 'Full stop')], true);
+fill('cad-plagal', [w(C.Bmaj7, 'No tension chord used'), w(C.Fmaj7, 'Soft "Amen" landing')], true);
+fill('cad-half', [w(C.Gsm7), w(C.Cs7, 'Stops here, sounds unfinished')], true);
+fill('cad-deceptive', [w(C.Cs7, 'Ear expects F#...'), w(C.Dsm7, '...gets D#m7 (shares F# A# C#)')], true);
+
+// 11. Chord types on F#
+fill('types', [
+  { name:'F# (major)', notes:[6,10,13], labels:['F#','A#','C#'], role:'home', tagText:'0-4-7', why:'Bright, stable. The basic chord.' },
+  { name:'F#m (minor)', notes:[6,9,13], labels:['F#','A','C#'], role:'borrow', tagText:'0-3-7', why:'3rd lowered by ½ step. Sad.' },
+  { name:'F#sus2', notes:[6,8,13], labels:['F#','G#','C#'], role:'build', tagText:'0-2-7', why:'3rd replaced by the 2nd. Open, floating, worship pads.' },
+  { name:'F#sus4', notes:[6,11,13], labels:['F#','B','C#'], role:'tension', tagText:'0-5-7', why:'3rd replaced by the 4th. Leans, wants to fall back to the 3rd.' },
+  { name:'F#aug (+)', notes:[6,10,14], labels:['F#','A#','C𝄪'], role:'tension', tagText:'0-4-8', why:'5th raised ½ step<span class=\"enh\" data-for=\"C𝄪\"></span>. Pushes upward.' },
+  { name:'F#dim (°)', notes:[6,9,12], labels:['F#','A','C'], role:'tension', tagText:'0-3-6', why:'Minor 3rd + lowered 5th. Tense, unstable.' },
+  { name:'F#6', notes:[6,10,13,15], labels:['F#','A#','C#','D#'], role:'home', tagText:'0-4-7-9', why:'Major + 6th. Sweet, old-school ending chord.' },
+  { name:'F#m6', notes:[6,9,13,15], labels:['F#','A','C#','D#'], role:'borrow', tagText:'0-3-7-9', why:'Minor + major 6th. Dark but warm.' },
+  { name:'F#add9', notes:[6,10,13,20], labels:['F#','A#','C#','G#'], role:'home', tagText:'0-4-7-14', why:'Major + 9th, no 7th. Modern worship sound.' },
+  { name:'F#maj7', notes:[6,10,13,17], labels:['F#','A#','C#','E#'], role:'home', tagText:'0-4-7-11', why:'Major + major 7th. Smooth, settled.' },
+  { name:'F#7 (dominant)', notes:[6,10,13,16], labels:['F#','A#','C#','E'], role:'tension', tagText:'0-4-7-10', why:'Major + flat 7th. Pulls to B.' },
+  { name:'F#m7', notes:[6,9,13,16], labels:['F#','A','C#','E'], role:'borrow', tagText:'0-3-7-10', why:'Minor + flat 7th. Soft minor.' },
+  { name:'F#7sus4', notes:[6,11,13,16], labels:['F#','B','C#','E'], role:'tension', tagText:'0-5-7-10', why:'sus4 + flat 7th. Gospel "waiting" chord.' },
+  { name:'F#m7♭5 (ø)', notes:[6,9,12,16], labels:['F#','A','C','E'], role:'tension', tagText:'0-3-6-10', why:'Half-diminished. Dark build-up chord.' },
+  { name:'F#dim7 (°7)', notes:[6,9,12,15], labels:['F#','A','C','E♭'], role:'tension', tagText:'0-3-6-9', why:'All notes 3 half steps apart. Passing chord.' },
+  { name:'F#aug7 (7♯5)', notes:[6,10,14,16], labels:['F#','A#','C𝄪','E'], role:'tension', tagText:'0-4-8-10', why:'Dominant 7 with raised 5th. Strong push to B.' },
+  { name:'F#9', notes:[6,10,13,16,20], labels:['F#','A#','C#','E','G#'], role:'tension', tagText:'0-4-7-10-14', why:'F#7 + 9th. Rich tension.' },
+  { name:'F#m9', notes:[6,9,13,16,20], labels:['F#','A','C#','E','G#'], role:'borrow', tagText:'0-3-7-10-14', why:'F#m7 + 9th. Smooth, soulful.' },
+]);
+
+// 12. Using sus / aug / dim
+fill('use-sus4', [
+  { name:'C#sus4', notes:[1,6,8], labels:['C#','F#','G#'], role:'tension', why:'F# is the 4th, leaning' },
+  { name:'C#7', notes:[1,5,8,11], labels:['C#','E#','G#','B'], role:'tension', why:'F# falls to E#' },
+  w(C.Fmaj7, 'Home'),
+], true);
+fill('use-sus2', [
+  { name:'F#sus2', notes:[6,8,13], labels:['F#','G#','C#'], role:'build', why:'G# instead of A#: floating' },
+  w(C.F, 'G# rises to A#: lands'),
+], true);
+fill('use-aug', [
+  w(C.Cs, 'G# is the 5th'),
+  { name:'C#aug', notes:[1,5,9], labels:['C#','E#','G𝄪'], role:'tension', why:'G# rises to G𝄪<span class=\"enh\" data-for=\"G𝄪\"></span>' },
+  w(C.F, 'A rises to A#'),
+], true);
+fill('use-aug2', [
+  w(C.F),
+  { name:'F#aug', notes:[6,10,14], labels:['F#','A#','C𝄪'], role:'tension', why:'C# rises to C𝄪<span class=\"enh\" data-for=\"C𝄪\"></span>' },
+  { name:'B', notes:[11,15,18], labels:['B','D#','F#'], role:'build', why:'D rises to D#' },
+], true);
+fill('use-dim', [
+  w(C.Fmaj7, 'Bass F#'),
+  { name:'Gdim7', notes:[7,10,13,16], labels:['G','A#','C#','E'], role:'tension', why:'Bass G: half step up' },
+  w(C.Gsm7, 'Bass G#: half step up again'),
+], true);
+
+// 13. Diminished
+fill('dimtriads', [
+  ['C°',  [0,3,6],   ['C','E♭','G♭']],
+  ['C#°', [1,4,7],   ['C#','E','G']],
+  ['D°',  [2,5,8],   ['D','F','A♭']],
+  ['D#°', [3,6,9],   ['D#','F#','A']],
+  ['E°',  [4,7,10],  ['E','G','B♭']],
+  ['E#° (F°)', [5,8,11], ['E#','G#','B']],
+  ['F#°', [6,9,12],  ['F#','A','C']],
+  ['G°',  [7,10,13], ['G','B♭','D♭']],
+  ['G#°', [8,11,14], ['G#','B','D']],
+  ['A°',  [9,12,15], ['A','C','E♭']],
+  ['A#°', [10,13,16],['A#','C#','E']],
+  ['B°',  [11,14,17],['B','D','F']],
+].map(([name, notes, labels]) => {
+  const inKey = notes[0] % 12 === (KEYPC + 11) % 12;
+  return { name, notes, labels, role: inKey ? 'home' : 'tension', tagText: inKey ? 'in ' + KEY + ' major (vii°)' : '',
+    why: inKey ? 'The only dim triad in ' + KEY + ' major. Pulls to ' + KEY + '.' : 'Goes up ½ step to the chord on ' + ({'C°':'C#','C#°':'D','D°':'D#','D#°':'E','E°':'F (E#)','E#° (F°)':'F#','F#°':'G','G°':'G#','G#°':'A','A°':'A#','A#°':'B','B°':'C'})[name] + '.' };
+}));
+
+fill('dim7families', [
+  { name:'Family 1', notes:[3,6,9,12], labels:['D#','F#','A','C'], role:'tension', tagText:'D#°7 = F#°7 = A°7 = C°7',
+    why:'In F#: <b>A°7</b> → A#m7, <b>D#°7</b> → E, <b>B#°7</b> (=C°7) → C#.' },
+  { name:'Family 2', notes:[1,4,7,10], labels:['C#','E','G','A#'], role:'tension', tagText:'C#°7 = E°7 = G°7 = A#°7',
+    why:'In F#: <b>G°7</b> → G#m7, <b>A#°7</b> → B, <b>E°7</b> → E#ø.' },
+  { name:'Family 3', notes:[2,5,8,11], labels:['D','E#','G#','B'], role:'tension', tagText:'E#°7 = G#°7 = B°7 = D°7',
+    why:'In F#: <b>E#°7</b> → F# (home), <b>G#°7</b> → A, <b>D°7</b> → D#m7.' },
+]);
+
+fill('dimuse1', [
+  { name:'E#°7', notes:[5,8,11,14], labels:['E#','G#','B','D'], role:'tension', why:'vii°7 of F#' },
+  w(C.Fmaj7, 'Home'),
+], true);
+fill('dimuse2', [
+  w(C.Gsm7, 'Bass G#'),
+  { name:'A°7', notes:[9,12,15,18], labels:['A','C','D#','F#'], role:'tension', why:'Bass A' },
+  { name:'A#m7', notes:[10,13,17,20], labels:['A#','C#','E#','G#'], role:'home', why:'Bass A#' },
+], true);
+fill('dimuse3', [
+  w(C.Bmaj7, 'Bass B'),
+  { name:'B#°7', notes:[12,15,18,21], labels:['B#','D#','F#','A'], role:'tension', why:'Bass B#<span class=\"enh\" data-for=\"B#\"></span>' },
+  { name:'F#/C#', notes:[13,18,22], labels:['C#','F#','A#'], role:'home', why:'F# chord with C# in the bass' },
+], true);
+fill('dimuse4', [
+  { name:'D#°7', notes:[3,6,9,12], labels:['D#','F#','A','C'], role:'tension', why:'D# rises ½ step' },
+  { name:'E', notes:[4,8,11], labels:['E','G#','B'], role:'borrow', why:'Borrowed ♭VII' },
+  w(C.F, 'Home'),
+], true);
+
+// 14. Practice progressions
+const K = {
+  Fmaj7:  ['F#maj7', [6,10,13,17], ['F#','A#','C#','E#'], 'home'],
+  Fmaj9:  ['F#maj9', [6,10,13,17,20], ['F#','A#','C#','E#','G#'], 'home'],
+  F:      ['F#', [6,10,13], ['F#','A#','C#'], 'home'],
+  F7:     ['F#7', [6,10,13,16], ['F#','A#','C#','E'], 'tension'],
+  Faug:   ['F#aug', [6,10,14], ['F#','A#','C𝄪'], 'tension'],
+  FoverC: ['F#/C#', [13,18,22], ['C#','F#','A#'], 'home'],
+  Gdim7:  ['G°7', [7,10,13,16], ['G','A#','C#','E'], 'tension'],
+  Gsm7:   ['G#m7', [8,11,15,18], ['G#','B','D#','F#'], 'build'],
+  Adim7:  ['A°7', [9,12,15,18], ['A','C','D#','F#'], 'tension'],
+  Asm7:   ['A#m7', [10,13,17,20], ['A#','C#','E#','G#'], 'home'],
+  As7:    ['A#7', [10,14,17,20], ['A#','C𝄪','E#','G#'], 'tension'],
+  Bmaj7:  ['Bmaj7', [11,15,18,22], ['B','D#','F#','A#'], 'build'],
+  B:      ['B', [11,15,18], ['B','D#','F#'], 'build'],
+  Bm7:    ['Bm7', [11,14,18,21], ['B','D','F#','A'], 'borrow'],
+  Bm:     ['Bm', [11,14,18], ['B','D','F#'], 'borrow'],
+  Bsdim7: ['B#°7', [12,15,18,21], ['B#','D#','F#','A'], 'tension'],
+  Cs7:    ['C#7', [1,5,8,11], ['C#','E#','G#','B'], 'tension'],
+  Cs7sus: ['C#7sus4', [1,6,8,11], ['C#','F#','G#','B'], 'tension'],
+  Ddim7:  ['D°7', [2,5,8,11], ['D','E#','G#','B'], 'tension'],
+  D:      ['D', [2,6,9], ['D','F#','A'], 'borrow'],
+  Ds7:    ['D#7', [3,7,10,13], ['D#','F𝄪','A#','C#'], 'tension'],
+  Dsm7:   ['D#m7', [3,6,10,13], ['D#','F#','A#','C#'], 'home'],
+  E:      ['E', [4,8,11], ['E','G#','B'], 'borrow'],
+  Esdim7: ['E#°7', [5,8,11,14], ['E#','G#','B','D'], 'tension'],
+};
+const PROGS = [
+  { title:'1. Passing diminished up to the 2', fill:'Passing dim (sec. 13)', roman:'I – ♯i°7 – ii – V – I',
+    chords:['Fmaj7','Gdim7','Gsm7','Cs7','Fmaj7'], tip:'Bass walks F# → G → G#. The G°7 is the only new chord.' },
+  { title:'2. Walk up to the sad 6 (your D diminished)', fill:'Passing dim (sec. 13)', roman:'IV – V – ♯v°7 – vi',
+    chords:['Bmaj7','Cs7','Ddim7','Dsm7'], tip:'Bass walks B → C# → D → D#. D°7 rises into D#m7: every note moves up.' },
+  { title:'3. Climb to the 3', fill:'Passing dim (sec. 13)', roman:'ii – ♯ii°7 – iii – vi',
+    chords:['Gsm7','Adim7','Asm7','Dsm7'], tip:'Bass walks G# → A → A#, then drops to D#.' },
+  { title:'4. Hymn / gospel ending', fill:'Passing dim (sec. 13)', roman:'IV – ♯iv°7 – I/5 – V – I',
+    chords:['Bmaj7','Bsdim7','FoverC','Cs7','Fmaj7'], tip:'Bass walks B → B# → C#, then C# → F#. Very common at the end of hymns.' },
+  { title:'5. vii° straight home', fill:'Diminished as tension (sec. 13)', roman:'ii – vii°7 – I',
+    chords:['Gsm7','Esdim7','Fmaj7'], tip:'E#°7 does the same job as C#7. E# rises to F#.' },
+  { title:'6. The "Amen" ending with borrowed iv', fill:'Borrowed chord (sec. 6)', roman:'IV – iv – I',
+    chords:['Bmaj7','Bm7','Fmaj7'], tip:'Only D# → D and A# → A change. Very common in worship.' },
+  { title:'7. Big dramatic ending', fill:'Borrowed ♭VI and ♭VII (sec. 6)', roman:'V – ♭VI – ♭VII – I',
+    chords:['Cs7','D','E','F'], tip:'Three chords climbing by whole steps: D → E → F#. Use for the final chorus.' },
+  { title:'8. Secondary dominant into the 4', fill:'Secondary dominant (sec. 5) + borrowed iv', roman:'I – I7 – IV – iv – I',
+    chords:['Fmaj7','F7','Bmaj7','Bm7','Fmaj7'], tip:'E# → E makes F# pull to B. Then Bm7 brings the sad colour.' },
+  { title:'9. Secondary dominant into the 2', fill:'Secondary dominant (sec. 5)', roman:'I – VI7 – ii – V – I',
+    chords:['Fmaj7','Ds7','Gsm7','Cs7','Fmaj7'], tip:'D#7 is "the C# of G#m".<span class=\"enh\" data-for=\"F𝄪\" data-mode=\"sentence\"></span>' },
+  { title:'10. Gospel 4-5-3-6 with a push', fill:'Secondary dominant (sec. 5)', roman:'IV – V – III7 – vi – ii – V – I',
+    chords:['Bmaj7','Cs7','As7','Dsm7','Gsm7','Cs7','Fmaj7'], tip:'A#7 replaces A#m7 and pushes into D#m7.<span class=\"enh\" data-for=\"C𝄪\" data-mode=\"sentence\"></span>' },
+  { title:'11. sus4 lean before home', fill:'sus4 + 9th (sec. 7, 12)', roman:'ii – V7sus4 – V7 – Imaj9',
+    chords:['Gsm7','Cs7sus','Cs7','Fmaj9'], tip:'F# in C#7sus4 falls to E#. Finish with the 9th (G#) on top.' },
+  { title:'12. Augmented push to the 4', fill:'Augmented (sec. 12) + borrowed iv', roman:'I – I+ – IV – iv – I',
+    chords:['F','Faug','B','Bm','F'], tip:'C# → C𝄪 (D) → D#: one note climbing. Then Bm → F# to land.' },
+  { title:'13. Everything together', fill:'Secondary dom + borrowed + sus4 + 9th', roman:'I – I7 – IV – iv – iii – VI7 – ii – V7sus4 – V7 – Imaj9',
+    chords:['Fmaj7','F7','Bmaj7','Bm7','Asm7','Ds7','Gsm7','Cs7sus','Cs7','Fmaj9'], tip:'Only try this once 1–12 feel easy. Slowly.' },
+];
+document.getElementById('progs').innerHTML = PROGS.map(pr => `
+  <h3 style="margin:22px 0 4px">${pr.title}</h3>
+  <p class="lead" style="margin:0 0 2px"><b>Fill:</b> ${pr.fill} &nbsp;·&nbsp; <b>Numbers:</b> ${pr.roman}</p>
+  <p class="lead" style="margin:0 0 8px">${pr.chords.map(k => K[k][0]).join(' → ')}</p>
+  <div class="flow">${pr.chords.map(k => { const [name, notes, labels, role] = K[k]; return card({ name, notes, labels, role }); }).join('<span class="arrow">→</span>')}</div>
+  <div class="why" style="margin-top:6px;font-size:14.5px">💡 ${pr.tip}</div>`).join('');
+
+// 7. Ninths
+fill('ninths', [
+  { name:'F#maj9', notes:[6,10,13,17,20], labels:['F#','A#','C#','E#','G#'], role:'home', why:'F#maj7 + G# on top. Worship / gospel sound.' },
+  { name:'C#9', notes:[1,5,8,11,15], labels:['C#','E#','G#','B','D#'], role:'tension', why:'C#7 + D# on top. Richer tension.' },
+  { name:'G#m9', notes:[8,11,15,18,22], labels:['G#','B','D#','F#','A#'], role:'build', why:'G#m7 + A# on top. Smooth build-up.' },
+]);
+
+// ===== 15 + 16: sound, songs, builder =====
+Object.assign(K, {
+  Cs:   ['C#', [1,5,8], ['C#','E#','G#'], 'tension'],
+  Dsm:  ['D#m', [3,6,10], ['D#','F#','A#'], 'home'],
+  Gsm11: ['G#m11', [8,11,13,15,18], ['G#','B','C#(11)','D#','F#'], 'build'],
+  Dsm11: ['D#m11', [3,6,8,10,13], ['D#','F#','G#(11)','A#','C#'], 'home'],
+  Cs11:  ['C#11 (B/C#)', [1,11,15,18], ['C#','B','D#','F#(11)'], 'tension'],
+  Cs13:  ['C#13', [1,5,11,15,22], ['C#','E#','B','D#','A#(13)'], 'tension'],
+  F69:   ['F#6/9', [6,10,15,20], ['F#','A#','D#(6)','G#(9)'], 'home'],
+  Bmaj7s11: ['Bmaj7#11', [11,15,17,18,22], ['B','D#','E#(#11)','F#','A#'], 'build'],
+  Gsm:  ['G#m', [8,11,15], ['G#','B','D#'], 'build'],
+});
+
+// --- audio engine ---
+let actx = null, master = null, timers = [], playing = false;
+function audio() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value = 0.5;
+    const comp = actx.createDynamicsCompressor();
+    master.connect(comp); comp.connect(actx.destination);
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+const freq = m => 440 * Math.pow(2, (m - 69) / 12);
+let midiOut = null, midiCh = 0;
+function voice(midi, t, dur, vol, bright) {
+  if (midiOut) {
+    const now = audio().currentTime, base = performance.now();
+    const on = base + Math.max(0, (t - now) * 1000), off = on + dur * 1000;
+    const vel = Math.max(20, Math.min(127, Math.round(30 + vol * 300)));
+    try { midiOut.send([0x90 | midiCh, midi, vel], on); midiOut.send([0x80 | midiCh, midi, 0], off); } catch (e) {}
+    return;
+  }
+  const a = audio();
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(vol * 0.35, t + Math.min(0.35, dur));
+  g.gain.setValueAtTime(vol * 0.35, t + Math.max(0.02, dur - 0.08));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.25);
+  g.connect(master);
+  const o1 = a.createOscillator(); o1.type = 'triangle'; o1.frequency.value = freq(midi);
+  const o2 = a.createOscillator(); o2.type = bright ? 'sawtooth' : 'sine'; o2.frequency.value = freq(midi) * 2;
+  const g2 = a.createGain(); g2.gain.value = bright ? 0.08 : 0.18;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = bright ? 3500 : 2200;
+  o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
+  [o1, o2].forEach(o => { o.start(t); o.stop(t + dur + 0.3); });
+}
+const chordMidi = notes => notes.map(n => 48 + n);
+const bassMidi = notes => 36 + (notes[0] % 12);
+
+// schedule one bar of a chord in the chosen style
+function bar(notes, t, beat, style) {
+  const ch = chordMidi(notes), bass = bassMidi(notes), barLen = beat * 4;
+  if (style === 'pad') {
+    voice(bass, t, barLen, 0.32);
+    ch.forEach(m => voice(m, t, barLen, 0.13));
+  } else if (style === 'seben') {
+    // bouncing bass: root - fifth - root - fifth on every beat
+    [0, 7, 12, 7].forEach((iv, i) => voice(bass + iv, t + i * beat, beat * 0.8, 0.3));
+    // guitar-style picking: chord tones up an octave, 8 picks per bar
+    const top = ch.map(m => m + 12), order = [0, 1, 2, 1, top.length - 1, 1, 2, 1];
+    order.forEach((idx, i) => voice(top[idx % top.length], t + i * beat / 2, beat * 0.45, 0.11, true));
+  } else { // gospel
+    voice(bass, t, beat * 1.8, 0.34);
+    voice(bass, t + beat * 2.5, beat * 0.5, 0.22);
+    ch.forEach(m => voice(m, t, barLen, 0.05));
+    [1, 3].forEach(b => ch.forEach(m => voice(m, t + b * beat, beat * 0.4, 0.13)));
+  }
+}
+
+const $ = id => document.getElementById(id);
+$('bpm').oninput = () => $('bpmv').textContent = $('bpm').value;
+
+function stopAll() {
+  playing = false;
+  timers.forEach(clearTimeout); timers = [];
+  document.querySelectorAll('.playing').forEach(e => e.classList.remove('playing'));
+  $('now').textContent = '';
+  if (midiOut) { try { midiOut.clear && midiOut.clear(); } catch (e) {} midiOut.send([0xB0 | midiCh, 123, 0]); midiOut.send([0xB0 | midiCh, 120, 0]); }
+  if (master) { master.gain.cancelScheduledValues(actx.currentTime); master.gain.setValueAtTime(0.0001, actx.currentTime);
+    setTimeout(() => master.gain.setValueAtTime(0.5, actx.currentTime), 120); }
+}
+$('stop').onclick = stopAll;
+
+// items: [{notes, name, el}]
+function playSeq(items, opts = {}) {
+  stopAll();
+  setTimeout(() => {
+    playing = true;
+    const a = audio();
+    if (opts.bpm) { $('bpm').value = opts.bpm; $('bpmv').textContent = opts.bpm; }
+    if (opts.style) $('style').value = opts.style;
+    const run = () => {
+      if (!playing) return;
+      const beat = 60 / +$('bpm').value, style = $('style').value;
+      const start = a.currentTime + 0.08;
+      items.forEach((it, i) => {
+        const t = start + i * beat * 4;
+        timers.push(setTimeout(() => { if (playing) bar(it.notes, t, beat, style); }, Math.max(0, (t - a.currentTime - 0.2) * 1000)));
+        timers.push(setTimeout(() => {
+          document.querySelectorAll('.playing').forEach(e => e.classList.remove('playing'));
+          if (it.el) { it.el.classList.add('playing'); if (opts.scroll) it.el.scrollIntoView({ block:'center', behavior:'smooth' }); }
+          $('now').textContent = it.name || '';
+        }, (t - a.currentTime) * 1000));
+      });
+      timers.push(setTimeout(() => {
+        if ($('loop').checked && playing) run(); else stopAll();
+      }, (start + items.length * beat * 4 - a.currentTime) * 1000));
+    };
+    run();
+  }, 150);
+}
+const cardItems = cards => [...cards].map(el => ({ notes: el.dataset.notes.split(',').map(Number), name: el.querySelector('h3').firstChild.textContent, el }));
+
+// --- 15. Songs ---
+const SONGS = [
+  { title:'Agape — slow worship', style:'pad', bpm:66, mood:'Soft, prayerful. Long chords, let them ring.',
+    parts:[
+      ['Intro', ['Fmaj9','Cs7sus','Fmaj9','Cs7sus']],
+      ['Verse (I – V – vi – IV)', ['Fmaj7','Cs7sus','Dsm7','Bmaj7']],
+      ['Chorus (4-5-3-6 into ii–V–I)', ['Bmaj7','Cs7','Asm7','Dsm7','Gsm7','Cs7sus','Cs7','Fmaj9']],
+      ['Ending ("Amen")', ['Bmaj7','Bm7','Fmaj9']],
+    ]},
+  { title:'Seben praise — dance!', style:'seben', bpm:132, mood:'Fast and happy. Triads only, the bass does the bouncing.',
+    parts:[
+      ['Verse (I – IV – I – V)', ['F','B','F','Cs']],
+      ['Chorus', ['F','B','Cs','F','Dsm','B','Cs','F']],
+      ['Seben break (loop this!)', ['F','Cs','F','B','F','Cs','F','F']],
+      ['Big ending (borrowed ♭VI – ♭VII – I)', ['Cs','D','E','F']],
+    ]},
+  { title:'Gospel ballad — Sunday evening', style:'gospel', bpm:72, mood:'Rich chords, every fill from this page.',
+    parts:[
+      ['Verse (passing dim up to ii)', ['Fmaj7','Gdim7','Gsm7','Cs7']],
+      ['Pre-chorus (hymn move + push)', ['Bmaj7','Bsdim7','FoverC','Ds7']],
+      ['Chorus (walk up to the sad 6)', ['Gsm7','Cs7','Ddim7','Dsm7','Gsm7','Cs7sus','Cs7','Fmaj7']],
+      ['Ending', ['Bmaj7','Bm7','Asm7','Ds7','Gsm7','Cs7sus','Cs7','Fmaj9']],
+    ]},
+  { title:'Lament in D# minor', style:'pad', bpm:70, mood:'Same notes as F# major, but home is D#m (relative minor).',
+    parts:[
+      ['Verse (vi – IV – I – V)', ['Dsm7','Bmaj7','F','Cs7']],
+      ['Chorus (i – iv – V – i in D# minor)', ['Dsm7','Gsm7','As7','Dsm7']],
+      ['Bridge (climb with passing dim)', ['Gsm7','Adim7','Asm7','As7']],
+      ['Ending (stays sad)', ['Gsm7','As7','Dsm7']],
+    ]},
+  { title:'Altar call vamp — loop forever', style:'pad', bpm:60, mood:'Turn on Loop. For prayer time: the pastor talks, you keep this going.',
+    parts:[
+      ['Vamp A', ['Bmaj7','Bm7','Fmaj9','Fmaj9']],
+      ['Vamp B (when it builds)', ['Bmaj7','Cs7sus','Asm7','Dsm7','Gsm7','Cs7sus','Fmaj9','Fmaj9']],
+    ]},
+];
+const kCard = k => { const [name, notes, labels, role] = K[k]; return card({ name, notes, labels, role }); };
+$('songs').innerHTML = SONGS.map((sg, si) => `
+  <div class="song" id="song${si}">
+    <h3>${sg.title}</h3>
+    <div class="why" style="font-size:14.5px">${sg.mood} &nbsp;·&nbsp; Style: <b>${sg.style}</b> · Tempo: <b>${sg.bpm}</b></div>
+    <button class="playbtn song" data-song="${si}">▶ Play whole song</button>
+    ${sg.parts.map(([pname, ks]) => `
+      <div class="part">${pname}: ${ks.map(k => K[k][0]).join(' → ')}</div>
+      <div class="flow">${ks.map(kCard).join('<span class="arrow">→</span>')}</div>`).join('')}
+  </div>`).join('');
+document.querySelectorAll('[data-song]').forEach(b => b.onclick = () => {
+  const sg = SONGS[+b.dataset.song];
+  playSeq(cardItems($('song' + b.dataset.song).querySelectorAll('.card')), { bpm: sg.bpm, style: sg.style, scroll: true });
+});
+
+// --- 17. 11ths / 13ths ---
+$('ext').innerHTML = [
+  ['Gsm11', '0-3-5(11)-7-10', 'Minor 11: the 11th sits happily on a minor chord.'],
+  ['Dsm11', '0-3-5(11)-7-10', 'The vi chord with an 11th. Soft, neo-soul.'],
+  ['Cs11', 'B major over C# bass', 'Dominant with no 3rd. The gospel "floating" V.'],
+  ['Cs13', '0-4-10-14-21', '3rd + 7th + 13th = the 13 sound. Strong pull home.'],
+  ['F69', '0-4-9-14', 'Major + 6th + 9th, no 7th. The worship ending chord.'],
+  ['Bmaj7s11', '0-4-6(#11)-7-11', 'IV chord with #11. E# is already in F# major (Lydian sound).'],
+].map(([k, f, why]) => { const [name, notes, labels, role] = K[k]; return card({ name, notes, labels, role, tagText: f, why }); }).join('');
+const kFill = (id, ks) => $(id).innerHTML = ks.map(kCard).join('<span class="arrow">→</span>');
+kFill('ext1', ['Gsm11','Cs13','F69']);
+kFill('ext2', ['Gsm11','Cs11','Cs13','Fmaj9']);
+kFill('ext3', ['Bmaj7s11','Cs11','Dsm11']);
+kFill('ext4', ['Dsm11','Gsm11','Bmaj7s11','Cs11']);
+
+// --- ▶ Play on every progression row, tap a card to hear it ---
+document.querySelectorAll('.flow').forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'playbtn'; b.textContent = '▶ Play';
+  b.onclick = () => playSeq(cardItems(f.querySelectorAll('.card')));
+  f.parentNode.insertBefore(b, f);
+});
+document.addEventListener('click', e => {
+  const c = e.target.closest('.card[data-notes]');
+  if (!c || e.target.closest('button')) return;
+  playSeq(cardItems([c]));
+});
+
+// --- 16. Builder ---
+const PAL = [
+  ['Home', 'var(--home)', ['Fmaj7','Fmaj9','Dsm7','Asm7']],
+  ['Leaving', 'var(--build)', ['Gsm7','Bmaj7']],
+  ['Tension', 'var(--tension)', ['Cs7','Cs7sus','Esdim7']],
+  ['Push into (secondary dominants)', 'var(--tension)', ['F7','Ds7','As7']],
+  ['Passing diminished', 'var(--tension)', ['Gdim7','Adim7','Ddim7','Bsdim7']],
+  ['Borrowed', 'var(--borrow)', ['Bm7','D','E']],
+  ['Rich (11ths, 13ths, 6/9)', '#555', ['Gsm11','Dsm11','Bmaj7s11','Cs11','Cs13','F69']],
+];
+const NEXT = {
+  Fmaj7:['Dsm7','Gsm7','Bmaj7','F7','Gdim7'], Fmaj9:['Dsm7','Gsm7','Bmaj7','F7','Gdim7'],
+  Dsm7:['Gsm7','Bmaj7'], Asm7:['Dsm7','Ds7'],
+  Gsm7:['Cs7','Cs7sus','Adim7','Esdim7','Cs11','Cs13'], Bmaj7:['Cs7','Bm7','Bsdim7','Cs7sus'],
+  Cs7:['Fmaj7','Fmaj9','Ddim7','Dsm7','D'], Cs7sus:['Cs7'], Esdim7:['Fmaj7','Fmaj9'],
+  F7:['Bmaj7'], Ds7:['Gsm7'], As7:['Dsm7'],
+  Gdim7:['Gsm7'], Adim7:['Asm7'], Ddim7:['Dsm7'], Bsdim7:['Fmaj7'],
+  Bm7:['Fmaj7','Fmaj9','Asm7'], D:['E'], E:['Fmaj7','Fmaj9'],
+  Gsm11:['Cs13','Cs11'], Dsm11:['Gsm11','Bmaj7s11'], Bmaj7s11:['Cs11','Cs13'], Cs11:['Cs13','F69','Fmaj9','Dsm11'], Cs13:['F69','Fmaj9','Fmaj7'], F69:['Dsm11','Gsm11','Bmaj7s11'],
+};
+let seq = [];
+$('builder').innerHTML = PAL.map(([label, col, ks]) => `
+  <div style="font-size:14px;font-weight:700;margin-top:6px">${label}</div>
+  <div class="palette">${ks.map(k => `<button data-k="${k}" style="background:${col}">${K[k][0]}</button>`).join('')}</div>`).join('') +
+  `<div style="font-weight:700;margin-top:10px">Your progression:</div>
+   <div id="seq"></div><div id="hint"></div>
+   <button class="playbtn" id="seqplay">▶ Play my progression</button>
+   <button class="playbtn" id="seqclear" style="background:#777">Clear</button>`;
+const colorOf = k => ({ home:'var(--home)', build:'var(--build)', tension:'var(--tension)', borrow:'var(--borrow)' })[K[k][3]];
+function drawSeq() {
+  $('seq').innerHTML = seq.map((k, i) => `<span data-i="${i}" style="background:${colorOf(k)}">${K[k][0]}</span>`).join('') || '<i style="color:#999">tap chords above…</i>';
+  document.querySelectorAll('.palette button').forEach(b => b.classList.remove('suggest'));
+  const last = seq[seq.length - 1];
+  if (last) {
+    (NEXT[last] || []).forEach(k => document.querySelectorAll(`.palette [data-k="${k}"]`).forEach(b => b.classList.add('suggest')));
+    $('hint').innerHTML = `After <b>${K[last][0]}</b> the ear expects: <b>${(NEXT[last] || []).map(k => K[k][0]).join(', ')}</b>`;
+  } else $('hint').innerHTML = 'Start with a <b style="color:var(--home)">home</b> chord.';
+}
+document.querySelectorAll('.palette button').forEach(b => b.onclick = () => {
+  seq.push(b.dataset.k); drawSeq();
+  playSeq([{ notes: K[b.dataset.k][1], name: K[b.dataset.k][0] }]);
+});
+$('seq').onclick = e => { const sp = e.target.closest('span[data-i]'); if (sp) { seq.splice(+sp.dataset.i, 1); drawSeq(); } };
+$('seqclear').onclick = () => { seq = []; drawSeq(); };
+$('seqplay').onclick = () => {
+  if (!seq.length) return;
+  const spans = $('seq').querySelectorAll('span');
+  playSeq(seq.map((k, i) => ({ notes: K[k][1], name: K[k][0], el: spans[i] })));
+};
+drawSeq();
+
+// --- Play through the PSR (Web MIDI) ---
+let midiAccess = null;
+$('midich').innerHTML = Array.from({ length: 16 }, (_, i) => `<option value="${i}">${i + 1}</option>`).join('');
+function sendVoice() {
+  if (!midiOut) return;
+  const v = $('gmvoice').value;
+  if (v === 'keep') return;
+  midiOut.send([0xB0 | midiCh, 0, 0]);   // bank select MSB
+  midiOut.send([0xB0 | midiCh, 32, 0]);  // bank select LSB
+  midiOut.send([0xC0 | midiCh, +v]);     // program change
+}
+function pickOut() {
+  const id = $('out').value;
+  midiOut = id && midiAccess ? midiAccess.outputs.get(id) : null;
+  midiCh = +$('midich').value;
+  $('midistatus').textContent = midiOut ? '✅ playing on ' + midiOut.name : 'laptop sound';
+  sendVoice();
+}
+$('midiconnect').onclick = async () => {
+  if (!navigator.requestMIDIAccess) { $('midistatus').textContent = '❌ this browser has no MIDI (see note at the end of the page)'; return; }
+  try {
+    midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+    const outs = [...midiAccess.outputs.values()];
+    $('out').innerHTML = '<option value="">Laptop sound</option>' + outs.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+    const psr = outs.find(o => /digital|yamaha|psr|keyboard/i.test(o.name)) || outs[0];
+    if (psr) $('out').value = psr.id;
+    else $('midistatus').textContent = '⚠️ no MIDI device found. Is the USB cable in and the PSR on?';
+    pickOut();
+  } catch (e) {
+    $('midistatus').textContent = '❌ MIDI blocked: ' + e.message + ' (see note at the end of the page)';
+  }
+};
+$('out').onchange = () => { stopAll(); pickOut(); };
+$('midich').onchange = () => { stopAll(); pickOut(); };
+$('gmvoice').onchange = sendVoice;
+
+// --- 18. Scale explorer ---
+const ROOTS = [['C',0],['C#',1],['D♭',1],['D',2],['E♭',3],['E',4],['F',5],['F#',6],['G♭',6],['G',7],['A♭',8],['A',9],['B♭',10],['B',11]];
+const SCALES = [
+  ['Major (Ionian)', [0,2,4,5,7,9,11], 'Happy, bright. Most worship, pop and seben songs.', 0],
+  ['Major pentatonic', [0,2,4,7,9], '5 notes, no clashes. Great for leads and melodies; very common in African music.', null],
+  ['Natural minor (Aeolian)', [0,2,3,5,7,8,10], 'Sad, serious. The relative minor of a major key.', 9],
+  ['Harmonic minor', [0,2,3,5,7,8,11], 'Minor with a raised 7th, so the V chord is major and pulls hard. Eastern flavour.', null],
+  ['Mixolydian', [0,2,4,5,7,9,10], 'Major with a flat 7th. Bluesy-happy; rock and a lot of African guitar music.', 7],
+  ['Gospel / major blues', [0,2,3,4,7,9], 'Major pentatonic + flat 3rd. Gospel piano runs.', null],
+];
+const LET = ['C','D','E','F','G','A','B'], NAT = [0,2,4,5,7,9,11];
+const ACC = { '-2':'𝄫', '-1':'♭', '0':'', '1':'#', '2':'𝄪' };
+const FLATKEYS = ['F','B♭','E♭','A♭','D♭','G♭'];
+const SHARPN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], FLATN = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+function spell(rootName, rootPc, steps) {
+  if (steps.length === 7) {
+    const li = LET.indexOf(rootName[0]);
+    return steps.map((st, i) => {
+      const L = (li + i) % 7, pc = (rootPc + st) % 12;
+      let d = ((pc - NAT[L]) % 12 + 12) % 12; if (d > 6) d -= 12;
+      return LET[L] + (ACC[d] ?? '?');
+    });
+  }
+  const tbl = FLATKEYS.includes(rootName) ? FLATN : SHARPN;
+  return steps.map(st => tbl[(rootPc + st) % 12]);
+}
+const TRI = { '4,7':'', '3,7':'m', '3,6':'°', '4,8':'+' };
+const SEV = { '4,7,11':'maj7', '4,7,10':'7', '3,7,10':'m7', '3,6,10':'m7♭5', '3,6,9':'°7', '3,7,11':'m(maj7)', '4,8,11':'maj7♯5', '4,8,10':'7♯5' };
+const ROMAN = ['I','II','III','IV','V','VI','VII'];
+const roleOf = (q) => /°|♭5/.test(q) ? 'tension' : (q === '7' || q === '7♯5') ? 'tension' : (q.startsWith('m') && !q.startsWith('maj')) ? 'build' : 'home';
+// The 6 scales to focus on: first in the list, with notes, solfa (Curwen, as used in Kenyan choirs) and a sound example
+const FOCUS = {
+  'Major (Ionian)': { solfa: ['d','r','m','f','s','l','t'], note: (n, r) => `
+    <p><b>What it is:</b> the home scale. Most worship, praise and seben songs are in a major key.</p>
+    <p><b>Use it for:</b> both <b>chords</b> and <b>melody</b>. All 7 chords below come from it.</p>
+    <p><b>Listen for:</b> <b>t</b> (${n[6]}) is one half step below <b>d</b> (${n[0]}), and it pulls up into it. That pull is what makes major sound "finished".</p>
+    <span class="try">Try: play ${r} – ${n[3]} – ${n[4]} – ${r} (1-4-5-1) with your left hand while you sing d r m f s l t d.</span>`,
+    fill: null },
+  'Major pentatonic': { solfa: ['d','r','m','s','l'], note: (n, r) => `
+    <p><b>What it is:</b> the major scale <b>without f and t</b>, the two notes that can clash with chords. Only 5 notes, so it's very hard to play a wrong note.</p>
+    <p><b>Use it for:</b> <b>melodies and lead lines</b>, seben guitar-style runs on the PSR, and church choruses. Over the 1, 4 and 5 chords of ${r} major, every note fits.</p>
+    <p><b>Listen for:</b> it sounds open and joyful, with no tension anywhere.</p>
+    <span class="try">Try: left hand holds a ${r} chord. Right hand plays these 5 notes in any order, any rhythm. Nothing sounds wrong.</span>`,
+    fill: [0,2,4,7,9,12,9,7,4,2,0] },
+  'Natural minor (Aeolian)': { solfa: ['l','t','d','r','m','f','s'], note: (n, r, pc) => `
+    <p><b>What it is:</b> the sad scale. It has <b>the same notes as ${SHARPN[(pc + 3) % 12]} major</b> (its relative major), but home is ${r}. That's why the solfa starts on <b>l</b> (la-based minor, as Kenyan choirs read it).</p>
+    <p><b>Use it for:</b> sad songs, laments, the minor parts of a song.</p>
+    <p><b>Listen for:</b> the low 3rd (${n[2]}). That one note is the difference between happy and sad.</p>
+    <span class="try">Try: play the scale from ${r} to ${r}, then the major scale that starts 3 half steps higher. Same keys, different home, different mood.</span>`,
+    fill: null },
+  'Harmonic minor': { solfa: ['l','t','d','r','m','f','se'], note: (n, r) => `
+    <p><b>What it is:</b> natural minor with the <b>7th raised</b> to ${n[6]} (solfa <b>se</b> instead of s).</p>
+    <p><b>Why it exists:</b> the raised 7th makes the 5 chord <b>major</b> (${n[4]} or ${n[4]}7), so minor songs can pull home strongly. Most minor worship songs use this 5 chord.</p>
+    <p><b>Listen for:</b> the big jump between ${n[5]} and ${n[6]} (3 half steps). It gives an Eastern, dramatic flavour.</p>
+    <span class="try">Try: play ${r}m – ${n[3]}m – ${n[4]}7 – ${r}m. The ${n[4]}7 is the chord the raised 7th gives you.</span>`,
+    fill: [0,2,3,5,7,8,11,12,11,8,7] },
+  'Mixolydian': { solfa: ['d','r','m','f','s','l','ta'], note: (n, r) => `
+    <p><b>What it is:</b> major with the <b>7th lowered</b> to ${n[6]} (solfa <b>ta</b> instead of t). Only one note different from ${r} major.</p>
+    <p><b>Use it for:</b> relaxed, rolling grooves; rock and a lot of African guitar music. The special chords are <b>${n[6]}</b> (♭VII) and <b>${n[4]}m</b> (minor v).</p>
+    <p><b>Listen for:</b> no strong pull home. The music circles instead of "ending".</p>
+    <span class="try">Try: ${r} – ${n[6]} – ${n[3]} – ${r}, looped. Then swap ${n[6]} for ${n[4]} (major) and hear the pull come back.</span>`,
+    fill: [0,2,4,5,7,9,10,12,10,7,4] },
+  'Gospel / major blues': { solfa: ['d','r','ma','m','s','l'], note: (n, r) => `
+    <p><b>What it is:</b> the major pentatonic plus one "blue note": <b>ma</b> (${n[2]}), the flat 3rd.</p>
+    <p><b>Use it for:</b> <b>right-hand fills and runs only</b>, over normal ${r} major chords. Don't build chords from it; your left hand stays in ${r} major.</p>
+    <p><b>The secret:</b> ${n[2]} on its own sounds wrong. Slide it <b>straight up</b> into ${n[3]} (<b>ma → m</b>), and that rub is the gospel sound.</p>
+    <p><b>Classic fill:</b> ${n[5]} → ${n[4]} → <b>${n[2]} → ${n[3]}</b> → ${n[0]} &nbsp;(l – s – ma – m – d). Press <b>▶ Play an example run</b> above to hear it.</p>
+    <span class="try">Try: hold a ${r} chord in your left hand and play the fill fast. Then slowly. Then sing it: s – m – ma – m – d.</span>`,
+    fill: [9,7,3,4,0] },
+};
+function playNotes(list) {
+  stopAll();
+  setTimeout(() => {
+    playing = true;
+    const a = audio(), t0 = a.currentTime + 0.1, gap = 0.26;
+    list.forEach((n, i) => voice(48 + n, t0 + i * gap, gap * 0.95, 0.2));
+    timers.push(setTimeout(stopAll, (list.length * gap + 0.5) * 1000));
+  }, 150);
+}
+$('sxRoot').innerHTML = ROOTS.map(([n], i) => `<option value="${i}" ${n === 'F#' ? 'selected' : ''}>${n}</option>`).join('');
+$('sxType').innerHTML = SCALES.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+function renderScale() {
+  const [rName, rPc] = ROOTS[+$('sxRoot').value];
+  const [sName, steps, mood, modeOff] = SCALES[+$('sxType').value];
+  const names = spell(rName, rPc, steps);
+  const notes = steps.map(st => rPc + st).concat([rPc + 12]);
+  const labels = names.concat([names[0]]);
+  const pattern = steps.map((st, i) => (i + 1 < steps.length ? steps[i + 1] : 12) - st).join('-');
+  let parent = '';
+  if (modeOff !== null && modeOff !== 0) {
+    const ppc = ((rPc - modeOff) % 12 + 12) % 12;
+    const pname = (FLATKEYS.includes(rName) || rName.includes('♭') ? FLATN : SHARPN)[ppc];
+    parent = `<div class="why" style="font-size:15px">Same notes as <b>${pname} major</b>, starting from ${rName}.</div>`;
+  }
+  let html = `<div class="card" data-notes="${notes.join(',')}"><h3>${rName} ${sName}<span class="tag" style="background:var(--home)">${pattern}</span></h3>
+    <div class="notes">${labels.join(' · ')}</div>${keyboard(notes, 'var(--home)', labels)}
+    <div class="why" style="font-size:15px">${mood}</div>${parent}
+    ${FOCUS[sName] ? `<div class="notes" style="font-size:16px;margin-top:6px">Solfa: <b>${FOCUS[sName].solfa.join(' · ')}</b></div>` : ''}</div>
+    <button class="playbtn" id="sxPlay">▶ Play the scale up and down</button>
+    ${FOCUS[sName] && FOCUS[sName].fill ? '<button class="playbtn" id="sxFill" style="background:#8e44ad">▶ Play an example run</button>' : ''}
+    <div class="note">${FOCUS[sName].note(names, rName, rPc)}</div>`;
+  if (steps.length === 7) {
+    const chord = (i, n) => Array.from({ length: n }, (_, k) => { const j = i + 2 * k; return steps[j % 7] + 12 * Math.floor(j / 7); });
+    const mk = (i, n) => {
+      const iv = chord(i, n); const rel = iv.map(x => x - iv[0]).slice(1).join(',');
+      const q = n === 3 ? (TRI[rel] ?? '?') : (SEV[rel] ?? '?');
+      const lab = Array.from({ length: n }, (_, k) => names[(i + 2 * k) % 7]);
+      let ns = iv.map(x => rPc + x); if (Math.max(...ns) > 23) ns = ns.map(x => x - 12);
+      const small = (q.startsWith('m') && !q.startsWith('maj')) || q.includes('°');
+      return { name: `${small ? ROMAN[i].toLowerCase() : ROMAN[i]} · ${names[i]}${q}`, notes: ns, labels: lab, role: roleOf(q), build: takeSkipHtml(names, i, n), recipe: rel.split(',').map(Number).map((x, k, a) => k ? x - a[k - 1] : x).join(' + ') + ` → <b>${q || 'major'}</b>` };
+    };
+    html += `<h3 style="margin:16px 0 4px">Chords in ${rName} ${sName}: triads</h3><div class="why" style="font-size:14px">Colours here show the chord <b>type</b>: green = major, blue = minor, orange = dominant 7 or diminished. Capital numeral = major, small = minor.</div><button class="playbtn" data-sx="tri">▶ Play all</button><div class="grid" id="sxTri">${[0,1,2,3,4,5,6].map(i => card(mk(i, 3))).join('')}</div>
+             <h3 style="margin:16px 0 4px">Chords in ${rName} ${sName}: seventh chords</h3><button class="playbtn" data-sx="sev">▶ Play all</button><div class="grid" id="sxSev">${[0,1,2,3,4,5,6].map(i => card(mk(i, 4))).join('')}</div>`;
+  } else {
+    html += `<div class="why" style="font-size:15px;margin-top:8px">This scale has ${steps.length} notes, not 7, so it doesn't build the usual set of chords. Use it for <b>melodies, runs and solos</b> over the chords of the key.</div>`;
+  }
+  $('sxOut').innerHTML = html;
+  $('sxPlay').onclick = () => {
+    stopAll();
+    setTimeout(() => {
+      playing = true;
+      const a = audio(), t0 = a.currentTime + 0.1, gap = 0.28;
+      const seq = notes.concat(notes.slice(0, -1).reverse());
+      seq.forEach((n, i) => voice(48 + n, t0 + i * gap, gap * 0.9, 0.2));
+      timers.push(setTimeout(stopAll, (seq.length * gap + 0.5) * 1000));
+    }, 150);
+  };
+  if ($('sxFill')) $('sxFill').onclick = () => playNotes(FOCUS[sName].fill.map(x => rPc + x));
+  document.querySelectorAll('[data-sx]').forEach(b => b.onclick = () =>
+    playSeq(cardItems($(b.dataset.sx === 'tri' ? 'sxTri' : 'sxSev').querySelectorAll('.card'))));
+}
+$('sxRoot').onchange = renderScale; $('sxType').onchange = renderScale;
+renderScale();
+
+// --- 📅 Daily practice ---
+const DAYS = [
+  ['F# scale + solfa', 's1', 'Play the F# major scale 5× each hand, then hands together. Sing d r m f s l t d as you play. Say the note names out loud once.', 'Play the scale with your eyes closed, singing solfa.'],
+  ['The 7 triads of F#', 's18', 'In the scale explorer (F#, Major) play every triad I to vii. Say the number and the name: "one, F#… two, G# minor…".', 'Play any triad when someone (or Drill 1) names it.'],
+  ['The 7 seventh chords', 's2', 'Add the 7th to each triad. Play I–vii up and down, slowly.', 'Play all 7 seventh chords of F# in order, without looking.'],
+  ['Triad inversions', 's20', 'Play F#, B and C# in root, 1st and 2nd inversion, up and down the keyboard. Say which note is at the bottom each time.', 'Play any of the 3 chords in any inversion when named.'],
+  ['Inversions in a progression', 's20', 'I – IV – V – I with the close shapes (section 3b), then ii – V – I with inversions. Metronome at 60, change on beat 1.', 'Play I – IV – V – I with close shapes, in time, no looking.'],
+  ['maj7 vs 7', 's3', 'F#maj7 ↔ F#7, then C#7. Feel which finger moves. Then try F#m7 (section 11).', 'Play F#maj7, F#7 and F#m7 and say which notes differ.'],
+  ['Chord jobs: home, leaving, tension', 's9', 'Do Drill 3 for 5 minutes. Then take one church song you know and write H, L or T over every chord.', 'Score 10/10 on Drill 3.'],
+  ['ii – V – I + guide tones', 's4', 'Left hand only: B+F# → B+E# → A#+E#, 10×. Then add the bass note with your pinky.', 'Play G#m7 → C#7 → F#maj7 with guide tones, no looking.'],
+  ['⭐ Review + Agape song', 's15', 'Play along with "Agape: slow worship" (loop each part). Then Drill 1 for 10 chords.', 'Play the Agape verse along with the app without stopping.'],
+  ['Ear: which solfa note?', 's0', 'Drill 4 for 10 minutes. Sing every note back before you answer. Then hum a song you know and find its first note in solfa.', 'Score 8/10 on Drill 4.'],
+  ['Secondary dominant', 's5', 'F#maj7 → F#7 → Bmaj7. Then D#7 → G#m7 and A#7 → D#m7.', 'Name the 7 chord that pushes into B, G#m and D#m.'],
+  ['Borrowed iv (Bm)', 's6', 'Bmaj7 → Bm7 → F#maj7, 10×. Then put it at the end of a worship song.', 'Play IV – iv – I without looking.'],
+  ['Borrowed ♭VI ♭VII: the big ending', 's6', 'C#7 → D → E → F#. Then section 14, progression 7.', 'Play the big ending in time with the app.'],
+  ['Passing diminished: G°7', 's13', 'Section 14, progression 1: F#maj7 → G°7 → G#m7 → C#7 → F#maj7. Bass walks F# → G → G#.', 'Play progression 1 without looking.'],
+  ['Your D°7 walk-up', 's14', 'Progression 2: Bmaj7 → C#7 → D°7 → D#m7. Bass walks B → C# → D → D#. Slowly, then in time.', 'D°7 → D#m7 found in under 2 seconds.'],
+  ['Hymn ending + A°7', 's14', 'Progressions 3 and 4: G#m7 → A°7 → A#m7, and Bmaj7 → B#°7 → F#/C# → C#7 → F#.', 'Play progression 4 without looking.'],
+  ['⭐ Review + Gospel ballad', 's15', 'Play along with "Gospel ballad". Drill 2 (ear) for 10 rounds.', 'Score 7/10 or better on Drill 2.'],
+  ['Ear: which progression?', 's0', 'Drill 5 for 10 minutes. Then listen to one church song and say which progression its chorus uses.', 'Score 7/10 on Drill 5.'],
+  ['sus4 lean', 's12', 'C#sus4 → C#7 → F#, then progression 11: G#m7 → C#7sus4 → C#7 → F#maj9.', 'Play progression 11 without looking.'],
+  ['Augmented push', 's12', 'F# → F#aug → B → Bm → F# (progression 12). Listen to C# → D → D# climbing.', 'Play it and sing the climbing note.'],
+  ['9ths', 's7', 'F#maj9, C#9, G#m9. Left hand root, right hand 3-7-9.', 'Play F#maj9 and C#9 in 2 seconds each.'],
+  ['B/C# and C#13', 's17', 'C#7 → B/C# → C#13 → F#6/9. Hear the float, then the pull.', 'Play G#m11 → C#13 → F#6/9.'],
+  ['6/9 and Bmaj7#11', 's17', 'Loop the soft vamp: D#m11 → G#m11 → Bmaj7#11 → C#11.', 'Play the vamp 4× without stopping.'],
+  ['Gospel 4-5-3-6', 's14', 'Progression 10: Bmaj7 → C#7 → A#7 → D#m7 → G#m7 → C#7 → F#maj7.', 'Play it without looking.'],
+  ['⭐ Review + Seben song + build', 's16', 'Play along with "Seben praise". Then build an 8-chord progression in section 16 and play it on the PSR.', 'Play your own 8 chords twice in a row, same each time.'],
+  ['Major pentatonic', 's18', 'Left hand loops F# – B – C# – F#. Right hand makes melodies using only F# G# A# C# D#.', 'Make up a 4-bar melody and play it the same twice.'],
+  ['Gospel fill: ma → m', 's18', 'Scale explorer → Gospel. Play the example run, then copy it over an F# chord, fast and slow.', 'Play the fill over F# without looking.'],
+  ['Natural minor: D#m', 's18', 'Play along with "Lament in D# minor". Sing l t d r m f s from D#.', 'Play D#m – B – F# – C# and say why it\'s in D# minor.'],
+  ['Harmonic minor', 's18', 'D#m – G#m – A#7 – D#m. Hear how A#7 pulls home.', 'Play it and name the raised note: C𝄪<span class=\"enh\" data-for=\"C𝄪\"></span>.'],
+  ['Mixolydian', 's18', 'F# – E – B – F#, looped. Then swap E → C# and hear the difference.', 'Explain in one sentence what E does that C# doesn\'t.'],
+  ['Ear: find the key', 's0', 'Put on 3 songs. While each plays, press bass notes until one sounds like "rest". That\'s the key. Major or minor?', 'Find the key of 3 songs.'],
+  ['⭐ Final: everything together', 's14', 'Progression 13 (everything), slowly. Then play one real church song with 3 fills from this page.', 'Play a full church song with at least 3 fills, no stopping.'],
+];
+const START = new Date('2026-12-15T00:00:00');
+const DAYKEY = KEY === 'F#' ? 'fsharp-days' : 'days-' + KEY;
+const done = JSON.parse(localStorage.getItem(DAYKEY) || '[]');
+const save = () => localStorage.setItem(DAYKEY, JSON.stringify(done));
+const dayCard = (d, i, big) => {
+  const [title, sec, task, check] = d, isDone = done.includes(i);
+  return `<div class="card" style="margin:8px 0;${big ? 'border:3px solid #d9822b' : ''}${isDone ? ';opacity:.6' : ''}">
+    <h3>${big ? '👉 Today: ' : ''}Day ${i + 1}: ${title}<span class="tag" style="background:${isDone ? 'var(--home)' : '#999'}">${isDone ? '✓ done' : 'to do'}</span></h3>
+    <div class="why" style="font-size:15.5px;color:#333;line-height:1.6">
+      <b>Warm-up:</b> F# scale + solfa, 2 minutes of Drill 6 (note quiz)${i ? `, then yesterday's check: <i>${DAYS[i - 1][3]}</i>` : ''}<br>
+      <b>Lesson:</b> ${task} <a href="#${sec}">→ go to section</a><br>
+      <b>✅ Check (no looking):</b> ${check}</div>
+    <label style="font-size:15px;display:block;margin-top:8px"><input type="checkbox" data-day="${i}" ${isDone ? 'checked' : ''}> I passed the check</label></div>`;
+};
+function drawDays() {
+  const today = DAYS.findIndex((_, i) => !done.includes(i));
+  const started = Math.floor((Date.now() - START) / 864e5) + 1;
+  $('today').innerHTML = today < 0
+    ? '<div class="card" data-nt><h3>🎉 All days done in this key. Next: pick a new key at the top of the page.</h3></div>'
+    : `<div class="why" style="font-size:15px">${started >= 1 ? `Calendar day ${started} since 15 Dec · ` : 'Starts 15 Dec · '}${done.length} of ${DAYS.length} passed</div>` + dayCard(DAYS[today], today, true);
+  $('alldays').innerHTML = DAYS.map((d, i) => dayCard(d, i, false)).join('');
+  document.querySelectorAll('[data-day]').forEach(c => c.onchange = () => {
+    const i = +c.dataset.day;
+    if (c.checked && !done.includes(i)) done.push(i);
+    if (!c.checked) done.splice(done.indexOf(i), 1);
+    save(); drawDays();
+  });
+  if (window.txDone) { txTree($('today')); txTree($('alldays')); }
+}
+drawDays();
+
+// --- 🎯 Drills ---
+const POOLS = {
+  basic: ['Fmaj7','Gsm7','Asm7','Bmaj7','Cs7','Dsm7','Esdim7'],
+  more: ['F7','Ds7','As7','Bm7','D','E','Cs7sus'],
+  dim: ['Gdim7','Adim7','Ddim7','Bsdim7'],
+  rich: ['Gsm11','Dsm11','Cs11','Cs13','F69','Bmaj7s11','Fmaj9'],
+};
+const poolUpTo = sel => { const order = ['basic','more','dim','rich']; return order.slice(0, order.indexOf(sel) + 1).flatMap(k => POOLS[k]); };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+let qK = null;
+$('qNew').onclick = () => { qK = pick(poolUpTo($('qPool').value)); $('qName').textContent = K[qK][0]; $('qCard').innerHTML = ''; };
+$('qReveal').onclick = () => { if (!qK) return; $('qCard').innerHTML = kCard(qK); playSeq([{ notes: K[qK][1], name: K[qK][0] }]); };
+
+// ear drill: chord quality on random roots
+const QUAL = [['Major', [0,4,7]], ['Minor', [0,3,7]], ['Dominant 7', [0,4,7,10]], ['Diminished', [0,3,6,9]]];
+let eAns = null, eNotes = null, eScore = 0, eTotal = 0;
+$('eOpts').innerHTML = QUAL.map(([n], i) => `<button data-q="${i}" style="background:#555">${n}</button>`).join('');
+const ePlay = () => eNotes && playSeq([{ notes: eNotes, name: '?' }]);
+$('eNew').onclick = () => { eAns = Math.floor(Math.random() * 4); const r = Math.floor(Math.random() * 12); eNotes = QUAL[eAns][1].map(x => r + x); $('eRes').textContent = ''; ePlay(); };
+$('eAgain').onclick = ePlay;
+document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+  if (eAns === null) return;
+  eTotal++; const ok = +b.dataset.q === eAns; if (ok) eScore++;
+  $('eRes').innerHTML = (ok ? '✅ Yes! ' : `❌ It was <b>${QUAL[eAns][0]}</b>. `) + `Score ${eScore}/${eTotal}`;
+  eAns = null;
+});
+
+// function drill
+let fK = null, fScore = 0, fTotal = 0;
+const FPOOL = ['Fmaj7','Gsm7','Asm7','Bmaj7','Cs7','Dsm7','Esdim7','Fmaj9','Cs7sus','F7','Ds7','As7','Gdim7','Ddim7'];
+$('fNew').onclick = () => { fK = pick(FPOOL); $('fName').textContent = K[fK][0]; $('fRes').textContent = ''; };
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+  if (!fK) return;
+  fTotal++; const ok = b.dataset.f === K[fK][3]; if (ok) fScore++;
+  const name = { home:'Home', build:'Leaving', tension:'Tension' }[K[fK][3]];
+  $('fRes').innerHTML = (ok ? '✅ Right. ' : `❌ ${K[fK][0]} is <b>${name}</b>. `) + `Score ${fScore}/${fTotal}`;
+  playSeq([{ notes: K[fK][1], name: K[fK][0] }]); fK = null;
+});
+
+// --- 19. Keys for later ---
+const KEYNOTES = {
+  'C': `
+    <p><b>What's special:</b> no sharps or flats; every note is a white key. Its chords: <b>C · Dm · Em · F · G · Am · B°</b>.</p>
+    <p><b>Compared with F#:</b> C is the furthest key from F# (6 half steps, a tritone). They share only 2 notes (B and E#/F). Together they cover all 12 notes. So C will feel completely different under your hands, but the <b>numbers are identical</b>: 1-4-5 here is C – F – G, the same job as F# – B – C#.</p>
+    <p><b>Hand-shape tip:</b> every chord of the key is the same "skip a white key" shape, which makes it the easiest key to <b>see</b> theory in. Black keys only appear in the special chords: the passing <b>C#°7</b>, the push chords (C7 → F has B♭), and the big ending <b>A♭ → B♭ → C</b>.</p>
+    <p><b>Relative minor:</b> A minor, also all white keys.</p>
+    <p><b>Where you'll meet it:</b> many hymnbooks and beginner songs, and it's the key most theory books use for examples.</p>
+    <span class="try">First week in C: Day 1 scale + solfa (d = C). Day 2 the 7 seventh chords. Day 3 the progressions below. Check: play C – Am – F – G and Am – F – C – G and say which sounds major.</span>`,
+  'G': `
+    <p><b>What's special:</b> 1 sharp, <b>F#</b>. Its chords: <b>G · Am · Bm · C · D · Em · F#°</b>.</p>
+    <p><b>Compared with F#:</b> G is F# moved <b>up one key</b>. Every note of G major is the next key up from the matching note of F# major (F# → G, G# → A, A# → B…). Your F# home note is the <b>ti</b> (7th) of G, the note that pulls up into home.</p>
+    <p><b>Hand-shape tip:</b> mostly white keys. The only black key, F#, appears in the D chord (D F# A) and the vii°. G, C and D (1-4-5) are all white-key shapes except D's middle note.</p>
+    <p><b>Relative minor:</b> E minor (same notes).</p>
+    <p><b>Where you'll meet it:</b> lots of worship songs, because guitarists love G. If a guitarist leads, expect G, D or C.</p>
+    <span class="try">First week in G: play F# major, then G major straight after. Feel every finger move up one key. Check: play the G ii–V–I (Am7 → D7 → Gmaj7) without looking.</span>`,
+  'F': `
+    <p><b>What's special:</b> 1 flat, <b>B♭</b>. Its chords: <b>F · Gm · Am · B♭ · C · Dm · E°</b>.</p>
+    <p><b>Compared with F#:</b> F is F# moved <b>down one key</b>. Every note of F major is one key below the matching note of F# major. Here the white key <b>E is ti</b>, and E# (the same key as F) is now home.</p>
+    <p><b>Hand-shape tip:</b> watch the <b>IV chord, B♭</b> (B♭ D F). It's the only one of the 1-4-5 chords that starts on a black key, and it's where most mistakes happen in F.</p>
+    <p><b>Relative minor:</b> D minor (same notes).</p>
+    <p><b>Where you'll meet it:</b> hymns and choir pieces; many hymnbooks use F.</p>
+    <span class="try">First week in F: play F# major, then F major, and feel every finger move down one key. Check: play F – B♭ – C – F and the "Amen" ending B♭maj7 → B♭m7 → Fmaj7 without looking.</span>`,
+  'D': `
+    <p><b>What's special:</b> 2 sharps, <b>F# and C#</b>. Its chords: <b>D · Em · F#m · G · A · Bm · C#°</b>.</p>
+    <p><b>Compared with F#:</b> F# and C# are old friends: they're 1 and 5 in your key. In D they become <b>mi</b> (F#) and <b>ti</b> (C#). Same keys, new jobs.</p>
+    <p><b>Hand-shape tip:</b> the 1-4-5 chords (D, G, A) are all white-key roots. D and A each have one black key in the middle (F#, C#). G is all white.</p>
+    <p><b>Relative minor:</b> B minor (same notes).</p>
+    <p><b>Where you'll meet it:</b> one of the most common worship keys. It suits most singers and is easy on guitar.</p>
+    <span class="try">First week in D: scale + solfa (d = D, m = F#, t = C#). Check: play D – A – Bm – G (1-5-6-4) and the big ending A → B♭ → C → D without looking.</span>`,
+  'B♭': `
+    <p><b>What's special:</b> 2 flats, <b>B♭ and E♭</b>. Its chords: <b>B♭ · Cm · Dm · E♭ · F · Gm · A°</b>.</p>
+    <p><b>Compared with F#:</b> B♭ is the same key as A#, so your F# <b>mi</b> is home here. Its IV chord, E♭, is the same keys as D#, so your vi chord root becomes a major chord's root. Notes are named with flats because every letter is used once (B♭ C D E♭ F G A).</p>
+    <p><b>Hand-shape tip:</b> <b>I (B♭) and IV (E♭) both start on black keys</b>, and V (F) is all white. Practise B♭ → E♭ → F slowly until your hand jumps without looking.</p>
+    <p><b>Relative minor:</b> G minor (same notes).</p>
+    <p><b>Where you'll meet it:</b> choir and brass/horn music, and gospel. It's also a comfortable key for many church singers.</p>
+    <span class="try">First week in B♭: scale + solfa (d = B♭). Check: play B♭ – E♭ – F – B♭ and Cm7 → F7 → B♭maj7 without looking.</span>`,
+};
+const LATER = [['C',0],['G',7],['F',5],['D',2],['B♭',10]];
+const MAJ = [0,2,4,5,7,9,11];
+function noteName(li, pc) { let d = ((pc - NAT[li]) % 12 + 12) % 12; if (d > 6) d -= 12; return LET[li] + (ACC[d] ?? '?'); }
+function chordAt(tLi, tPc, letterStep, semis, ivs, suffix, role) {
+  const li = (tLi + letterStep) % 7, pc = (tPc + semis) % 12;
+  let notes = ivs.map(x => pc + x); if (Math.max(...notes) > 23) notes = notes.map(x => x - 12);
+  const labels = ivs.map((x, k) => noteName((li + 2 * k) % 7, (pc + x) % 12));
+  return { name: noteName(li, pc) + suffix, notes, labels, role };
+}
+const SEVQ = [[[0,4,7,11],'maj7','home'],[[0,3,7,10],'m7','build'],[[0,3,7,10],'m7','home'],[[0,4,7,11],'maj7','build'],[[0,4,7,10],'7','tension'],[[0,3,7,10],'m7','home'],[[0,3,6,10],'m7♭5','tension']];
+const TRIQ = [[0,4,7],[0,3,7],[0,3,7],[0,4,7],[0,4,7],[0,3,7],[0,3,6]];
+const TRIS = ['','m','m','','','m','°'];
+function renderLater(i) {
+  const [k, pc] = LATER[i], tLi = LET.indexOf(k[0]);
+  const names = MAJ.map((st, d) => noteName((tLi + d) % 7, (pc + st) % 12));
+  const acc = names.filter(n => n.length > 1);
+  const deg = (d, sev) => sev ? chordAt(tLi, pc, d, MAJ[d], SEVQ[d][0], SEVQ[d][1], SEVQ[d][2]) : chordAt(tLi, pc, d, MAJ[d], TRIQ[d], TRIS[d], SEVQ[d][2]);
+  const scaleNotes = MAJ.map(st => pc + st).concat([pc + 12]);
+  const progs = [
+    ['1 – 4 – 5 – 1 (hymns, simple praise, seben)', [deg(0), deg(3), deg(4), deg(0)]],
+    ['1 – 5 – 6 – 4 (modern worship)', [deg(0), deg(4), deg(5), deg(3)]],
+    ['ii – V – I (sections 4, 14)', [deg(1,1), deg(4,1), deg(0,1)]],
+    ['Passing diminished: I – ♯i°7 – ii – V (section 13)', [deg(0,1), chordAt(tLi, pc, 0, 1, [0,3,6,9], '°7', 'tension'), deg(1,1), deg(4,1)]],
+    ['"Amen" ending: IV – iv – I (section 6)', [deg(3,1), chordAt(tLi, pc, 3, 5, [0,3,7,10], 'm7', 'borrow'), deg(0,1)]],
+    ['Big ending: V – ♭VI – ♭VII – I (section 6)', [deg(4), chordAt(tLi, pc, 5, 8, [0,4,7], '', 'borrow'), chordAt(tLi, pc, 6, 10, [0,4,7], '', 'borrow'), deg(0)]],
+  ];
+  $('laterOut').innerHTML = `
+    <div class="card"><h3>${k} major<span class="tag" style="background:#777">${acc.length ? acc.length + ' ' + (acc[0].includes('♭') ? 'flat' : 'sharp') + (acc.length > 1 ? 's' : '') + ': ' + acc.join(' ') : 'no sharps or flats'}</span></h3>
+      <div class="notes">${names.concat([names[0]]).join(' · ')}</div>${keyboard(scaleNotes, 'var(--home)', names.concat([names[0]]))}
+      <div class="notes" style="font-size:16px;margin-top:6px">Solfa: <b>d · r · m · f · s · l · t · d</b> &nbsp; (d = ${k})</div>
+      <div class="why" style="font-size:15px">Relative minor: <b>${names[5]} minor</b> (same notes, home on ${names[5]}).</div></div>
+    <div class="note">${KEYNOTES[k]}</div>
+    <h3 style="margin:16px 0 4px">The 7 seventh chords of ${k}</h3>
+    <div class="grid" id="laterSev">${[0,1,2,3,4,5,6].map(d => { const c = deg(d, 1); c.name = ['I','ii','iii','IV','V','vi','vii'][d] + ' · ' + c.name; c.build = takeSkipHtml(names, d, 4); c.recipe = RECIPE7[d]; return card(c); }).join('')}</div>
+    ${progs.map(([t, cs], j) => `<h3 style="margin:16px 0 4px">${t}</h3><p class="lead" style="margin:0 0 4px">${cs.map(c => c.name).join(' → ')}</p>
+      <button class="playbtn" data-lp="${j}">▶ Play</button><div class="flow" id="lp${j}">${cs.map(card).join('<span class="arrow">→</span>')}</div>`).join('')}`;
+  document.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => playSeq(cardItems($('lp' + b.dataset.lp).querySelectorAll('.card'))));
+  document.querySelectorAll('#laterTabs button').forEach((b, j) => b.style.outline = j === i ? '4px solid #f5b700' : '');
+}
+$('laterTabs').innerHTML = LATER.map(([k], i) => `<button data-later="${i}" style="background:#2f6fb3;font-size:18px;padding:10px 18px">${k}</button>`).join('');
+document.querySelectorAll('[data-later]').forEach(b => b.onclick = () => renderLater(+b.dataset.later));
+renderLater(0);
+
+// 3b. Inversions (root listed first so "How it's built" counts from the real root)
+fill('inv1', [
+  { name:'F# (root position)', notes:[6,10,13], labels:['F#','A#','C#'], role:'home', why:'Root at the bottom.' },
+  { name:'F#/A# (1st inversion)', notes:[18,10,13], labels:['F#','A#','C#'], role:'home', why:'3rd (A#) at the bottom.' },
+  { name:'F#/C# (2nd inversion)', notes:[18,22,13], labels:['F#','A#','C#'], role:'home', why:'5th (C#) at the bottom.' },
+], true);
+fill('inv2', [
+  { name:'F#maj7 (root)', notes:[6,10,13,17], labels:['F#','A#','C#','E#'], role:'home', why:'F# at the bottom.' },
+  { name:'F#maj7/A# (1st)', notes:[18,10,13,17], labels:['F#','A#','C#','E#'], role:'home', why:'A# at the bottom.' },
+  { name:'F#maj7/C# (2nd)', notes:[18,22,13,17], labels:['F#','A#','C#','E#'], role:'home', why:'C# at the bottom.' },
+  { name:'F#maj7/E# (3rd)', notes:[6,10,13,5], labels:['F#','A#','C#','E#'], role:'home', why:'E# at the bottom: F# and E# rub, a soft, modern sound.' },
+], true);
+fill('inv3', [
+  { name:'F#', notes:[6,10,13], labels:['F#','A#','C#'], role:'home', why:'Root position.' },
+  { name:'B/F#', notes:[11,15,6], labels:['B','D#','F#'], role:'build', why:'F# stays. A# → B, C# → D#.' },
+  { name:'C#/G#', notes:[13,17,8], labels:['C#','E#','G#'], role:'tension', why:'Every note moves up 2 keys: F# → G#, B → C#, D# → E#.' },
+  { name:'F#/A#', notes:[18,10,13], labels:['F#','A#','C#'], role:'home', why:'G# → A#, C# stays, E# → F#.' },
+], true);
+fill('inv4', [
+  { name:'G#m7', notes:[8,11,15,18], labels:['G#','B','D#','F#'], role:'build', why:'Bass G#.' },
+  { name:'C#7/B', notes:[13,17,20,11], labels:['C#','E#','G#','B'], role:'tension', why:'Bass B. F# → E#, D# → C#.' },
+  { name:'F#maj7/A#', notes:[18,10,13,17], labels:['F#','A#','C#','E#'], role:'home', why:'Bass A#. B → A#, G# → F#.' },
+], true);
+
+// --- apply the key to the whole page ---
+document.body.classList.toggle('fsharp', KEY === 'F#');
+Object.assign($('scale').dataset, { notes:'6,8,10,11,13,15,17', labels:'F#|G#|A#|B|C#|D#|E#', col:'var(--home)' });
+Object.assign($('minorscale').dataset, { notes:'6,8,9,11,13,14,16', labels:'F#|G#|A|B|C#|D|E', col:'var(--borrow)' });
+txTree(document.body);
+window.txDone = true;
+if (!(SEMIS === 0 && LSHIFT === 0)) {
+  for (const k in K) {
+    let [name, notes, labels, role] = K[k];
+    let ns = notes.map(x => x + SEMIS);
+    while (Math.max(...ns) > 23) ns = ns.map(x => x - 12);
+    while (Math.min(...ns) < 0) ns = ns.map(x => x + 12);
+    K[k] = [txText(name), ns, labels.map(txText), role];
+  }
+  drawSeq();
+}
+// odd note names in this key (e.g. E# in F#)
+(() => {
+  const li = KLET.indexOf(KEY[0]);
+  const scale = [0,2,4,5,7,9,11].map((st, i) => { const nli = (li + i) % 7, pc = (KEYPC + st) % 12; let d = ((pc - KNAT[nli]) % 12 + 12) % 12; if (d > 6) d -= 12; return KLET[nli] + KACC[d]; });
+  const odd = scale.filter(isOdd);
+  document.querySelectorAll('.oddnames').forEach(e => e.innerHTML = odd.length ? ' ' + odd.map(n => `<b>${n} is the white key ${KEYNAMES[pcOf(n)]}</b>`).join(', ') + `. In ${KEY} it's called ${odd.join(' / ')}.` : '');
+})();
+// key selectors
+['keySel', 'keySel2'].forEach(id => {
+  $(id).innerHTML = KEYS.map(k => `<option ${k === KEY ? 'selected' : ''}>${k}</option>`).join('');
+  $(id).onchange = e => { localStorage.setItem('page-key', e.target.value); if (location.href.includes('android_asset')) { location.reload(); return; } const u = new URL(location.href); u.searchParams.set('key', e.target.value); location.href = u.toString(); };
+});
+// scale explorer starts in this key
+$('sxRoot').value = String(ROOTS.findIndex(([n]) => n === KEY)); renderScale();
+
+// --- 🎧 More drills (built after the key is applied) ---
+const SOLFA = ['d','r','m','f','s','l','t'], MAJST = [0,2,4,5,7,9,11];
+let sAns = null, sScore = 0, sTotal = 0;
+$('sOpts').innerHTML = SOLFA.map((x, i) => `<button data-s="${i}" style="background:#555;min-width:44px">${x}</button>`).join('');
+function sPlay() {
+  if (sAns === null) return;
+  stopAll();
+  setTimeout(() => {
+    playing = true;
+    const a = audio(), t = a.currentTime + 0.1, base = 48 + KEYPC + (KEYPC > 6 ? -12 : 0) + 12;
+    [0, 4, 7].forEach(x => voice(base + x, t, 1.0, 0.12));
+    voice(base - 12, t, 1.0, 0.25);
+    voice(base + MAJST[sAns], t + 1.4, 1.0, 0.25);
+    timers.push(setTimeout(stopAll, 3000));
+  }, 150);
+}
+$('sNew').onclick = () => { sAns = Math.floor(Math.random() * 7); $('sRes').textContent = ''; sPlay(); };
+$('sAgain').onclick = sPlay;
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+  if (sAns === null) return;
+  sTotal++; const ok = +b.dataset.s === sAns; if (ok) sScore++;
+  $('sRes').innerHTML = (ok ? '✅ Yes! ' : `❌ It was <b>${SOLFA[sAns]}</b> (${KEYSCALE[sAns]}). `) + `Score ${sScore}/${sTotal}`;
+  sAns = null;
+});
+
+const PQ = [
+  ['1 – 4 – 5 – 1', ['F','B','Cs','F']],
+  ['1 – 5 – 6 – 4', ['F','Cs','Dsm','B']],
+  ['ii – V – I', ['Gsm7','Cs7','Fmaj7']],
+  ['IV – iv – I', ['Bmaj7','Bm7','Fmaj7']],
+  ['6 – 4 – 1 – 5', ['Dsm','B','F','Cs']],
+];
+let pAns = null, pScore = 0, pTotal = 0;
+$('pOpts').innerHTML = PQ.map(([n], i) => `<button data-p="${i}" style="background:#555">${n}</button>`).join('');
+const pPlay = () => pAns !== null && playSeq(PQ[pAns][1].map(k => ({ notes: K[k][1], name: '?' })), { bpm: 90 });
+$('pNew').onclick = () => { pAns = Math.floor(Math.random() * PQ.length); $('pRes').textContent = ''; pPlay(); };
+$('pAgain').onclick = pPlay;
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+  if (pAns === null) return;
+  pTotal++; const ok = +b.dataset.p === pAns; if (ok) pScore++;
+  $('pRes').innerHTML = (ok ? '✅ Yes! ' : `❌ It was <b>${PQ[pAns][0]}</b>: ${PQ[pAns][1].map(k => K[k][0]).join(' → ')}. `) + `Score ${pScore}/${pTotal}`;
+  pAns = null;
+});
+
+const NUMN = ['1','2','3','4','5','6','7'], MEMBER = [['3rd', 1], ['5th', 2], ['7th', 3]];
+const CHQ = ['maj7','m7','m7','maj7','7','m7','m7♭5'];
+let nAns = null, nScore = 0, nTotal = 0;
+$('nOpts').innerHTML = KEYSCALE.map((x, i) => `<button data-n="${i}" style="background:#2f6fb3;min-width:50px">${x}</button>`).join('');
+$('nNew').onclick = () => {
+  $('nRes').textContent = '';
+  if (Math.random() < 0.4) {
+    const d = Math.floor(Math.random() * 7); nAns = d;
+    $('nQ').innerHTML = `Note <b>${NUMN[d]}</b> (${SOLFA[d]}) of ${KEY} major is…`;
+  } else {
+    const d = Math.floor(Math.random() * 7), [mName, m] = MEMBER[Math.floor(Math.random() * 3)];
+    nAns = (d + 2 * m) % 7;
+    $('nQ').innerHTML = `The <b>${mName}</b> of ${KEYSCALE[d]}${CHQ[d]} is…`;
+  }
+};
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+  if (nAns === null) return;
+  nTotal++; const ok = +b.dataset.n === nAns; if (ok) nScore++;
+  $('nRes').innerHTML = (ok ? '✅ Yes! ' : `❌ It's <b>${KEYSCALE[nAns]}</b>. `) + `Score ${nScore}/${nTotal}`;
+  nAns = null;
+});
+
+let mTimer = null, mBeat = 0, mNext = 0;
+$('mBpm').oninput = () => $('mBpmV').textContent = $('mBpm').value;
+function click(t, accent) {
+  const a = audio(), o = a.createOscillator(), g = a.createGain();
+  o.frequency.value = accent ? 1600 : 900;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(accent ? 0.6 : 0.35, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.08);
+}
+$('mGo').onclick = () => {
+  if (mTimer) { clearInterval(mTimer); mTimer = null; $('mGo').textContent = '▶ Start'; $('mBeat').textContent = ''; return; }
+  const a = audio(); mBeat = 0; mNext = a.currentTime + 0.1; $('mGo').textContent = '■ Stop';
+  mTimer = setInterval(() => {
+    const beats = +$('mBeats').value, len = 60 / +$('mBpm').value;
+    while (mNext < a.currentTime + 0.15) {
+      const b = mBeat % beats, t = mNext;
+      click(t, b === 0);
+      setTimeout(() => $('mBeat').textContent = (b + 1) + (b === 0 ? ' ●' : ''), Math.max(0, (t - a.currentTime) * 1000));
+      mBeat++; mNext += len;
+    }
+  }, 25);
+};
+</script>
+</body>
+</html>
